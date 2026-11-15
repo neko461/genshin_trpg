@@ -103,7 +103,7 @@ export function sceneCheck(scene, input) {
   if (scene.checks.length >= SCENE_CHECKS_PER_SCENE.max) {
     throw new Error(
       `sceneCheck: 一场戏建议 ${SCENE_CHECKS_PER_SCENE.min}–${SCENE_CHECKS_PER_SCENE.max} 次检定，` +
-      `已达上限；请结束本场或拆成新的一场`,
+      `已达上限；请按真实场景进展收束，不得为刷新检定或恢复资源拆场`,
     )
   }
 

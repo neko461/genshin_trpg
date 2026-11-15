@@ -23,7 +23,7 @@ test('敌方元素攻击应触发元素反应并消耗附着，与玩家侧对�
   const f = fixture(t)
   f.call('trpg_save', { op: 'demo' })
   f.call('trpg_scene', { op: 'open', goal: '元素反应探针', location: '林地' })
-  f.call('trpg_combat', { op: 'start', enemies: [{ id: 'e', template: '铁甲熔火帝皇' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ id: 'e', name: '测试护甲首领', template: 'boss-armor', element: '火' }] })
   // 让敌人轮到自己行动
   let guard = 0
   while (f.read().battle.order[f.read().battle.cursor].id !== 'e' && guard++ < 8) {
@@ -58,7 +58,7 @@ test('敌方攻击未命中不触发反应，也不消耗附着', t => {
   const f = fixture(t, { d6Source: () => 1 })
   f.call('trpg_save', { op: 'demo' })
   f.call('trpg_scene', { op: 'open', goal: '未命中探针', location: '林地' })
-  f.call('trpg_combat', { op: 'start', enemies: [{ id: 'e', template: '铁甲熔火帝皇' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ id: 'e', name: '测试护甲首领', template: 'boss-armor', element: '火' }] })
   const journal = new Journal(f.root, 'solo', 'case')
   const events = journal.records()
   const after = structuredClone(events.at(-1).after)

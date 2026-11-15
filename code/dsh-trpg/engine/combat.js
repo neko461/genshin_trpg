@@ -29,6 +29,9 @@ import {
 /**
  * 按队伍人数缩放一个敌人的数值。
  *
+ * 首领在单人档使用 ENEMY_BASE_SOLO 的 110/18/20 基础最终值；**是否独行（65）由开战逻辑判定并施加**，
+ * 本函数只看 soloMode，不判断旅行者是否实际参战。权威口径见数值定稿 8.2.1。
+ *
  * @param {1|2|3} threat - 威胁等级。
  * @param {number} n - 队伍人数（单人档为 1）。
  * @param {boolean} [soloMode] - 是否使用单人档最终值（仅影响首领）。
@@ -102,6 +105,7 @@ export function startCombat(input) {
       template: e.template,
       element: e.element,
       mechanic: e.mechanic,
+      ...(e.mainline ? { mainline: structuredClone(e.mainline) } : {}),
       hp: scaled.hp,
       max_hp: scaled.hp,
       aoe: scaled.aoe,
@@ -115,7 +119,8 @@ export function startCombat(input) {
     }
   })
 
-  // 整场敌方每轮至多一次群攻，其余劲敌仅保留一次单体。
+  // 群攻频率权威口径（数值定稿 8.2.2）：全体敌方合计每轮最多一次，开战锁定唯一持有者。
+  // 资格按威胁最高优先、同级按传入列表顺序确定；持有者退场/失能后不补发、不转移。
   const aoeLeader = [...enemies].filter((e) => e.aoe !== null).sort((a, b) => b.threat - a.threat)[0]
   for (const enemy of enemies) {
     enemy.aoeEligible = enemy === aoeLeader

@@ -2,16 +2,18 @@
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**本次发布更新：2026-10-28。** 插件名统一为 `genshin_trpg`，包版本为 `0.0.2`，产品标识为 `genshin_trpg_v0.02`。
+**GitHub 下载更新于 2026-11-15。** 源码和完整 ZIP 包含无神之眼角色的自定义元素战斗、最新主持指引和小地图修复。产品标识为 `genshin_trpg_v0.02`。
 
-- [下载完整 v0.02 发布包](https://github.com/neko461/genshin_trpg/raw/refs/heads/main/releases/genshin_trpg_v0.02.zip)
+- [下载 2026-11-15 完整 v0.02 发布包](https://github.com/neko461/genshin_trpg/raw/refs/heads/main/releases/genshin_trpg_v0.02-20261115.zip)
 - [版本说明](docs/guides/release-notes-v0.02.md) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
 
 ## v0.02 新增与完善
 
+- 无神之眼的自定义角色可经玩家确认使用一种战斗元素，按现有规则消耗能量、施加附着或触发反应。已确认的飞行等叙事能力可与战斗元素共存。
+
 ### 角色资料按需读取
 
-- 8 个地区、192 条角色资料改为 JSON，正文统一放在 `text` 字段。
+- 8 个地区的角色资料使用 JSON，正文统一放在 `text` 字段。
 - `trpg_char search` 按名称或别名搜索，`profile` 读取单个角色；不再需要把整份地区人物资料加入对话。
 - JSON 为维护正本，构建时生成运行资料和 MD 兼容镜像；后台人物资料与玩家可见知识检索分开，保留阶段和剧透边界。
 
@@ -57,7 +59,7 @@
 dsh plugin --profile web add genshin_trpg@0.0.2
 ```
 
-安装后按宿主提示重载或重启。npm包仅含插件运行资料；完整世界设定、测试及文档请下载项目ZIP。
+安装后按宿主提示重载或重启。npm 上的 `0.0.2` 对应 2026-10-28 发布。要使用本页所列的 2026-11-15 更新，请下载上方 ZIP 或克隆仓库，再按下方源码方式挂载插件。
 
 ### 从源码安装
 
@@ -80,10 +82,16 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 
 ## 验证与当前边界
 
-- 当前自动回归 **204 项通过**；19 项工具注册、`dsh:check`、`doctor` 和发布清单校验详见版本说明。
+- 当前源码自动回归 **252 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
 - 模型主持质量、压缩后恢复、分层资料调用及真实 token 节省仍需持续实机验收；自动测试通过不代表所有剧情与长期平衡均已验收。
 - 已有多人角色结算，不等于已经实现互联网房间。服务器、MySQL 和公共联机平台目前是[可选联机方案](docs/design/multiplayer-room-platform-plan.md)，**本地单人无需云服务器或云数据库**。
 - `launch-first-test.cmd` 与 17891 页面是固定开发验证台，不是实时 AI 主持入口。
+
+## 规则依据与历史发布包边界（2026-10-31）
+
+- **当前规则以工作区现行文件为准**：`center_setting/` → `docs/rules/mainline-rules.md`+`timeline.md` → `docs/rules/finalized-stat-rules-v1.0.md`+`light_rule/enemy_setting.md` → `docs/gm/gm-handbook.md` → `code/dsh-trpg/prompt/` 运行副本 → 程序实现 → 实战记录 → 历史资料。详见 [规则权威顺序与现行/历史边界](docs/rules/rule-authority-and-scope.md)。
+- **历史发布包**（`releases/`、`v0.01/releases/`）保持原貌，仅作追溯，不参与现行规则、不作为 GM 检索入口；旧包中“整场一次群攻”“首领按具名/普通分 110/65”等口径已过期。
+- **现行规则**包括敌方群攻每轮至多一次、按旅行者实际参战情况确定单人首领 HP、按四个状态揭示隐藏身份，以及旅行者与自机各自的地区称号。详见[改动记录](docs/changelog/change-log-v0.02.md)。
 
 ## 开发与资料入口
 

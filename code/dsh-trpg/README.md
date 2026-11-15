@@ -110,3 +110,7 @@ DSH新团opening默认分层：返回核心主持契约、当前地区与guidanc
 完整接口与恢复约定见工作区docs/design/model-context-and-guidance-protocol.md。代码更新需要宿主重载后进入运行实例；已有会话压缩后先完整load恢复。
 
 角色资料：trpg_char search(query,region?,limit?)搜索候选；profile(query或id)按需读取一个角色的text，默认按存档阶段筛选，未建档为蒙德。仅供GM后台扮演，禁止级正文不返回，玩家知识仍用trpg_lore。人物登场/交谈前按需检索，已有相同上下文可沿用。开发工作区的character_setting/characters/*.json为正本；npm run characters:build生成data/characters及MD兼容镜像。安装包已含运行资料，无需访问工作区原稿。
+
+## 现行规则与身份边界
+
+本包运行提示词及 data 为工作区现行正本的构建副本，不能以版本号相同推定内容已同步。工作区 releases/ 与 archive/ 只供历史追溯，不作 GM 规则检索入口。按主题读取 trpg_rules 与人物 profile；暂时控制不会永久撤销群攻资格，身份秘密按条目条件与知情对象限制。工作区文件修改后需重载宿主才能验收；本文不表示 npm 发布包已经更新。

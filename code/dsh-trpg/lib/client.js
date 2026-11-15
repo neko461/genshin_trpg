@@ -16,16 +16,15 @@ window.__ModuleLoader__.load({
     const mapCss = `
 .trpg-map-toggle{font:inherit;font-size:13px;line-height:24px;display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--dsw-alias-border-l1,#8885);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary,inherit);cursor:pointer;white-space:nowrap}
 .trpg-map-toggle:hover,.trpg-map-toggle[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover,#8882)}.trpg-map-toggle:focus-visible,.trpg-map-panel button:focus-visible,.trpg-map-panel a:focus-visible{outline:2px solid #b69759;outline-offset:3px}
-.trpg-map-panel{position:fixed;z-index:1000;right:16px;top:58px;width:min(340px,calc(100vw - 24px));height:min(270px,calc(100dvh - 180px));min-height:190px;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1,#8885);border-radius:12px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#242833);box-shadow:0 8px 28px #0003;overflow:hidden}
-.trpg-map-panel[data-expanded=true]{width:min(650px,calc(100vw - 32px));height:min(580px,calc(100dvh - 210px))}
-.trpg-map-panel[data-expanded=false]{width:min(260px,calc(100vw - 24px));height:auto;min-height:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+.trpg-map-panel{position:fixed;z-index:1000;right:12px;top:58px;max-height:calc(100dvh - 66px);display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1,#8885);border-radius:12px;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#242833);box-shadow:0 8px 28px #0003;box-sizing:border-box;overflow:auto}
+.trpg-map-panel[data-expanded=true]{width:min(650px,calc(100vw - 24px));height:min(580px,calc(100dvh - 66px))}
+.trpg-map-panel[data-expanded=false]{width:min(260px,calc(100vw - 24px),max(140px,calc(100dvh - 166px)));border:0;border-radius:0;background:transparent;box-shadow:none}
 .trpg-map-panel[data-expanded=false] .trpg-map-top{background:var(--dsw-alias-bg-base,#fff);border:1px solid var(--dsw-alias-border-l1,#8885);border-radius:12px;margin-bottom:6px;box-shadow:0 3px 12px #0002}
 .trpg-map-panel[data-expanded=false] .trpg-map-note{background:var(--dsw-alias-bg-base,#fff);border-radius:8px;margin-top:6px;order:3;text-align:center}
-.trpg-map-viewport{position:relative;flex:1;min-height:0;overflow:hidden;background:#e7e3d8}
+.trpg-map-viewport{position:relative;flex:1;min-height:80px;overflow:hidden;background:#e7e3d8}
 .trpg-map-panel[data-expanded=false] .trpg-map-viewport{flex:none;width:100%;aspect-ratio:1;border-radius:50%;corner-shape:round;clip-path:circle(50%);border:3px solid #b69759;box-sizing:border-box;box-shadow:0 5px 20px #0004}
 .trpg-map-panel[data-expanded=false] .trpg-map-frame{position:absolute;width:1200px;height:700px;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%)}
-.trpg-map-top{display:flex;align-items:center;gap:9px;padding:5px 9px;border-bottom:1px solid var(--dsw-alias-border-l1,#8884)}.trpg-map-title{font-size:12px;font-weight:600;flex:1}.trpg-map-top a{font-size:11px;color:inherit}.trpg-map-resize{font:inherit;font-size:11px;color:inherit;border:0;background:transparent;cursor:pointer;padding:3px}.trpg-map-close{font:inherit;font-size:18px;line-height:24px;width:24px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}.trpg-map-close:hover{background:#8882}.trpg-map-note{margin:0;padding:4px 9px;font-size:10px;line-height:1.5;opacity:.8}.trpg-map-frame{display:block;flex:1;width:100%;min-height:0;border:0;background:#e7e3d8}.trpg-map-loading{padding:4px 9px;font-size:11px;opacity:.7}
-@media(max-width:600px){.trpg-map-panel{top:56px;right:8px}.trpg-map-panel[data-expanded=true]{width:calc(100vw - 16px);height:calc(100dvh - 190px)}}
+.trpg-map-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 9px;border-bottom:1px solid var(--dsw-alias-border-l1,#8884)}.trpg-map-title{font-size:12px;font-weight:600;flex:1;white-space:nowrap}.trpg-map-top a{font-size:11px;color:inherit;white-space:nowrap}.trpg-map-resize{font:inherit;font-size:11px;color:inherit;border:0;background:transparent;cursor:pointer;padding:3px;white-space:nowrap}.trpg-map-close{font:inherit;font-size:18px;line-height:24px;width:24px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}.trpg-map-close:hover{background:#8882}.trpg-map-note{margin:0;padding:4px 9px;font-size:11px;line-height:1.5}.trpg-map-frame{display:block;width:100%;height:100%;border:0;background:#e7e3d8}
 `
     const saveCss = `
 .trpg-save-actions{display:inline-flex;gap:5px;margin-left:6px}.trpg-save-toggle{font:inherit;font-size:12px;line-height:24px;padding:2px 8px;border:1px solid var(--dsw-alias-border-l1,#8885);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary,inherit);cursor:pointer;white-space:nowrap}.trpg-save-toggle:hover,.trpg-save-toggle[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover,#8882)}.trpg-save-toggle:focus-visible,.trpg-save-panel button:focus-visible,.trpg-save-panel input:focus-visible,.trpg-save-panel select:focus-visible,.trpg-save-panel textarea:focus-visible{outline:2px solid #b69759;outline-offset:2px}
@@ -36,27 +35,51 @@ window.__ModuleLoader__.load({
     const mapUrl = 'https://act.mihoyo.com/ys/app/interactive-map/index.html?lang=zh-cn'
     function MapControl() {
       const [open, setOpen] = React.useState(false)
-      const [loading, setLoading] = React.useState(true)
+      const [status, setStatus] = React.useState('loading')
       const [expanded, setExpanded] = React.useState(false)
+      const [attempt, setAttempt] = React.useState(0)
       const button = React.useRef(null)
       const panelId = React.useId()
       const close = () => { setOpen(false); button.current?.focus() }
+      const show = () => { setStatus('loading'); setOpen(true) }
+      const retry = () => { setStatus('loading'); setAttempt(value => value + 1) }
       React.useEffect(() => {
         if (!open) return
         const onKey = event => { if (event.key === 'Escape') close() }
         document.addEventListener('keydown', onKey)
         return () => document.removeEventListener('keydown', onKey)
       }, [open])
+      React.useEffect(() => {
+        if (!open || status !== 'loading') return
+        const timer = setTimeout(() => setStatus('slow'), 12000)
+        return () => clearTimeout(timer)
+      }, [open, status, attempt])
+      const mapMessage = {
+        loading: '正在载入地图…',
+        slow: '地图载入超时，可重试或独立打开。',
+        error: '地图载入失败，可重试或独立打开。',
+        frameLoaded: '地图空白时，可重试或独立打开。',
+      }[status]
       return h(React.Fragment, null,
-        h('button', { ref: button, type: 'button', className: 'trpg-map-toggle', title: '查看提瓦特地图', 'aria-expanded': open, 'aria-controls': panelId, onClick: () => { setLoading(true); setOpen(value => !value) } }, h('span', { 'aria-hidden': true }, '🗺'), '地图'),
+        h('button', { ref: button, type: 'button', className: 'trpg-map-toggle', title: '查看提瓦特地图', 'aria-expanded': open, 'aria-controls': open ? panelId : undefined, onClick: open ? close : show }, h('span', { 'aria-hidden': true }, '🗺'), '地图'),
         open && h('section', { id: panelId, className: 'trpg-map-panel', role: 'dialog', 'aria-modal': false, 'aria-label': '提瓦特地图', 'data-trpg-map-panel': true, 'data-expanded': expanded },
           h('div', { className: 'trpg-map-top' }, h('span', { className: 'trpg-map-title' }, '提瓦特地图'),
             h('button', { type: 'button', className: 'trpg-map-resize', onClick: () => setExpanded(value => !value), 'aria-label': expanded ? '缩小地图' : '放大地图' }, expanded ? '缩小' : '放大'),
+            h('button', { type: 'button', className: 'trpg-map-resize', onClick: retry }, '重试'),
             h('a', { href: mapUrl, target: '_blank', rel: 'noopener noreferrer' }, '独立打开'),
             h('button', { type: 'button', className: 'trpg-map-close', 'aria-label': '关闭地图', onClick: close }, '×')),
-          h('p', { className: 'trpg-map-note' }, '官方地图 · 战役位置以 GM 记录为准'),
-          loading && h('div', { className: 'trpg-map-loading', role: 'status' }, '正在载入地图；若无法显示，可选择“独立打开”。'),
-          h('div', { className: 'trpg-map-viewport' }, h('iframe', { src: mapUrl, title: '原神官方提瓦特地图', className: 'trpg-map-frame', style: expanded ? { height: '100%' } : undefined, referrerPolicy: 'no-referrer', sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', onLoad: () => setLoading(false) }))))
+          h('p', { className: 'trpg-map-note', role: 'status' }, mapMessage),
+          h('div', { className: 'trpg-map-viewport' }, h('iframe', {
+            key: attempt,
+            src: mapUrl,
+            title: '原神官方提瓦特地图',
+            className: 'trpg-map-frame',
+            referrerPolicy: 'no-referrer',
+            sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox',
+            // Cross-origin load events do not indicate whether the map rendered.
+            onLoad: () => setStatus('frameLoaded'),
+            onError: () => setStatus('error'),
+          }))))
     }
     let dshSessions
     let dshUiWorkspace
@@ -262,12 +285,13 @@ window.__ModuleLoader__.load({
       const formula = c ? `${c.dice.join(' + ')}；${model.input.attribute ?? '灵巧'} ${sign(b.attribute)}${model.input.tag ? `，${model.input.tag} ${sign(b.tag)}` : ''}${b.circumstance ? `，协助/处境 ${sign(b.circumstance)}` : ''}${b.gear ? `，装备 ${sign(b.gear)}` : ''}，难度 ${sign(b.difficulty)}${b.capped ? '，总修正封顶+5' : ''} → ${c.total}` : ''
       return h('section', { className: 'trpg-dice-card', 'data-trpg-dice-card': true, 'data-rolling': rolling, 'data-tier': c?.tier },
         h('div', { className: 'trpg-dice-head' }, h('span', null, model.combat ? '战斗检定 · 2d6' : '冒险检定 · 2d6'), h('span', null, status)),
-        h('p', { className: 'trpg-dice-purpose' }, model.input.purpose ?? (model.combat ? `${model.input.actor ?? '角色'} · ${model.input.action ?? 'attack'} → ${model.input.target ?? '脱离战斗'}` : '剧情行动检定')),
+        h('p', { className: 'trpg-dice-purpose' }, model.input.purpose ?? (model.combat ? `${model.input.actor ?? '角色'} · ${model.input.action ?? 'attack'} → ${model.input.targets?.join('、') ?? model.input.target ?? '脱离战斗'}` : '剧情行动检定')),
         h('div', { className: 'trpg-dice-tray', 'aria-hidden': rolling || undefined }, die(c?.dice[0], 0), die(c?.dice[1], 1), c && h('span', { className: 'trpg-dice-total' }, rolling ? '…' : c.total)),
         h('div', { role: 'status', 'aria-live': 'polite' }, c ? [
           h('div', { className: 'trpg-dice-tier', key: 'tier' }, rolling ? '骰子落定中…' : c.tierLabel),
           !rolling && h('div', { className: 'trpg-dice-formula', key: 'formula' }, formula),
           !rolling && model.value?.damage && h('div', { className: 'trpg-dice-formula', key: 'damage' }, `造成伤害 ${model.value.damage.final}；目标剩余 HP ${model.value.hp}${model.value.damage.reaction ? `；${model.value.damage.reaction}` : ''}`),
+          ...(!rolling ? model.value?.hits ?? [] : []).map(hit => h('div', { className: 'trpg-dice-formula', key: `hit-${hit.target}` }, `${hit.target}：伤害 ${hit.damage.final}；剩余 HP ${hit.hp}${hit.damage.reaction ? `；${hit.damage.reaction}` : ''}`)),
         ] : h('div', { className: 'trpg-dice-help' }, model.error ?? model.value?.note ?? '请在下方的玩家检定卡片中提交。等待期间不消耗检定次数。')),
         c && h('button', { type: 'button', className: 'trpg-dice-replay', onClick: animate, disabled: rolling }, '回放动画（不重新掷骰）'),
         c && h('details', null, h('summary', null, '检定详情'), h('pre', null, JSON.stringify(c, null, 2))))

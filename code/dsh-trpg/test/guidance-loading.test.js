@@ -3,10 +3,27 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { guidanceSections, readGuidance } from '../engine/guidance.js'
+import { guidanceSections, guidanceSubsections, readGuidance, stagedOpening } from '../engine/guidance.js'
 import { Runtime } from '../engine/runtime.js'
 import { createTools } from '../lib/tools.js'
 import { STATIONS } from '../engine/campaign.js'
+
+test('开场按需数值规则给出可直接执行的工具与scope，且只读', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'trpg-plan-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const runtime = new Runtime({ root })
+  const plan = stagedOpening('蒙德', 'routing_case').guidancePlan
+  const expected = { creation: 'schemes', checks: 'difficulty', combat: 'attackPatterns', equipment: 'weapons', recovery: 'recovery' }
+  assert.deepEqual(Object.keys(plan.rulesOnDemand), Object.keys(expected))
+  for (const [scope, request] of Object.entries(plan.rulesOnDemand)) {
+    assert.equal(request.tool, 'trpg_rules')
+    const result = runtime.execute({ ...request, mode: 'solo', slot: 'routing_case' })
+    assert.ok(Object.hasOwn(result, expected[scope]), scope)
+  }
+  assert.equal(plan.beforeCreation, 'creation')
+  assert.ok(readGuidance({ topic: plan.beforeCreation }).sections.length)
+  assert.deepEqual(fs.readdirSync(root), [])
+})
 
 test('固定章节映射逐字覆盖两份权威提示词，发布镜像不丢段', () => {
   const sections = guidanceSections()
@@ -65,4 +82,38 @@ test('DSH默认分层开场，完整接口仍兼容；阶段查询不会新建�
   assert.match(JSON.stringify(runtime.execute(request)), /请仙典仪/)
   const loaded = runtime.execute({ ...request, tool: 'trpg_save', input: { op: 'load' } })
   assert.equal(loaded.state.revision, 1)
+})
+
+
+test('专题子节ID和topic经真实Runtime可读且不夹带相邻专题、不建档', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'trpg-subsections-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const runtime = new Runtime({ root })
+  const children = guidanceSubsections()
+  const catalog = readGuidance({ topic: 'catalog' })
+  assert.equal(children.length, 6)
+  for (const child of children) {
+    assert.ok(catalog.sections.some(s => s.id === child.id && s.parent === child.parent))
+    for (const selector of [{ topic: child.topic }, { sectionId: child.id }]) {
+      const out = runtime.execute({tool:'trpg_char', mode:'solo', slot:'subsections', input:{op:'guidance', ...selector}})
+      assert.equal(out.sections.length, 1)
+      assert.equal(out.sections[0].id, child.id)
+      const text = out.sections[0].paragraphs.join('\n\n')
+      assert.match(text, /阶段锁定/)
+      for (const other of children.filter(c => c.id !== child.id)) assert.ok(!text.includes(other.text.split('\n')[0]))
+    }
+  }
+  assert.deepEqual(fs.readdirSync(root), [])
+})
+
+test('标题增删改名和子节漂移会被映射验收拒绝，正文编辑不影响固定ID', () => {
+  const gm = fs.readFileSync(new URL('../prompt/gm-system.md', import.meta.url), 'utf8')
+  const mainline = fs.readFileSync(new URL('../prompt/mainline-rules.md', import.meta.url), 'utf8')
+  assert.throws(() => guidanceSections({gm: gm + '\n# 未映射标题\n'}), /章节结构变化/)
+  assert.throws(() => guidanceSections({mainline: mainline.replace(/^## .+\r?\n/m, '')}), /章节结构变化/)
+  assert.throws(() => guidanceSections({mainline: mainline.replace('## 五、阶段记录与知识隔离', '## 五、改名')}), /固定章节变更/)
+  const heading = '### 深渊污染与禁忌知识的裁定边界（2026-10-29）'
+  assert.throws(() => guidanceSubsections(guidanceSections({mainline: mainline.replace(heading, '### 改名')})), /缺失或重复/)
+  assert.throws(() => guidanceSubsections(guidanceSections({mainline: mainline.replace(heading, heading + '\n\n' + heading)})), /缺失或重复/)
+  assert.deepEqual(guidanceSections({mainline: mainline + '\n正文补充\n'}).map(s => s.id), guidanceSections().map(s => s.id))
 })

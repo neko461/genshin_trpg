@@ -1,4 +1,7 @@
-/** 精简运行名录。名称是战役模板，不是原游戏数值的复刻。 */
+import fs from 'node:fs'
+
+/** 仅加载首领索引；长篇text由profile按需读取。数值不是原游戏复刻。 */
+const mainlineBosses = JSON.parse(fs.readFileSync(new URL('../data/mainline-bosses.json', import.meta.url), 'utf8'))
 export const ENCOUNTER_COST = Object.freeze({ 1: 1, 2: 2, 3: 4 })
 export const ENCOUNTER_BUDGET = 4
 
@@ -16,28 +19,40 @@ const rows = [
   ['发条机关', 2, null, '核心'],
   ['狂猎幽徒', 2, null, '锚点'],
   ['妖精戍卫', 2, '冰', '护甲'],
-  ['急冻树', 3, '冰', '核心'],
-  ['无相之雷', 3, '雷', '核心'],
-  ['古岩龙蜥', 3, '岩', '蓄力'],
-  ['魔偶剑鬼', 3, null, '蓄力'],
-  ['翠翎恐蕈', 3, '草', '蓄力'],
-  ['铁甲熔火帝皇', 3, '火', '护甲'],
-  ['金焰绒翼龙暴君', 3, '火', '核心'],
-  ['重拳出击鸭', 3, null, '召唤'],
-  ['图帕尧的协辅', 3, '火', '蓄力'],
-  ['望乡的孤狼', 3, null, '锚点'],
-  ['西格德', 3, null, '召唤'],
 ]
 
-export const ENEMY_ROSTER = Object.freeze(Object.fromEntries(rows.map(([name, threat, element, mechanic]) => [
-  name, Object.freeze({ name, threat, element, mechanic }),
-])))
+/** 中性模板直接声明威胁和机制，不依赖已移除的旧首领名称。 */
+export const COMBAT_TEMPLATES = Object.freeze(Object.fromEntries([
+  ['minion-melee', '杂兵·近战', 1, '普通'],
+  ['minion-ranged', '杂兵·远程', 1, '远程'],
+  ['minion-elemental', '杂兵·元素', 1, '元素'],
+  ['elite-charge', '劲敌·蓄力', 2, '蓄力'],
+  ['elite-armor', '劲敌·护甲', 2, '护甲'],
+  ['elite-summon', '劲敌·召唤', 2, '召唤'],
+  ['elite-core', '劲敌·核心', 2, '核心'],
+  ['elite-anchor', '劲敌·锚点', 2, '锚点'],
+  ['boss-core', '首领·核心', 3, '核心'],
+  ['boss-charge', '首领·蓄力', 3, '蓄力'],
+  ['boss-armor', '首领·护甲', 3, '护甲'],
+  ['boss-summon', '首领·召唤', 3, '召唤'],
+  ['boss-anchor', '首领·锚点', 3, '锚点'],
+].map(([id, label, threat, mechanic]) => [id, Object.freeze({ id, label, threat, mechanic })])))
+export function listCombatTemplates() { return Object.values(COMBAT_TEMPLATES) }
+
+export const ENEMY_ROSTER = Object.freeze(Object.fromEntries([
+  ...rows.map(([name, threat, element, mechanic]) => [name, Object.freeze({ name, threat, element, mechanic })]),
+  ...mainlineBosses.map(boss => [boss.name, Object.freeze({ name: boss.name, threat: 3, element: boss.element,
+    mechanic: COMBAT_TEMPLATES[boss.combatTemplate].mechanic,
+    mainline: { profileId: boss.id, ...boss.mainline } })]),
+]))
 
 export function listEnemies() {
-  return Object.values(ENEMY_ROSTER).map((e) => ({ ...e, cost: ENCOUNTER_COST[e.threat] }))
+  // 名录只给轻量索引；单场目标与长篇改编说明按需profile/开战读取。
+  return Object.values(ENEMY_ROSTER).map(({ mainline, ...e }) => ({ ...e, cost: ENCOUNTER_COST[e.threat],
+    ...(mainline ? { mainline: { profileId: mainline.profileId, region: mainline.region } } : {}) }))
 }
 
-/** 已归并的名称可以使用；历史/停用首领不自动套用。 */
+/** 别名仅定位同一首领；不恢复已移除的旧首领。 */
 const aliases = Object.freeze({
   '盗宝团·斥候': '盗宝团斥候',
   '盗宝团·火之药剂师': '盗宝团药剂师',
@@ -46,13 +61,20 @@ const aliases = Object.freeze({
   '盗宝团·冰之药剂师': '盗宝团药剂师',
   '野伏·阵刀番': '野伏众',
   '荒野幽徒': '狂猎幽徒',
-  '历经百战的执灯人': '西格德',
+  ...Object.fromEntries(mainlineBosses.flatMap(boss => boss.aliases.map(alias => [alias, boss.name]))),
 })
 
 export function resolveEnemy(input) {
   if (!input || typeof input !== 'object') throw new Error('resolveEnemy: 敌人必须是对象')
-  const key = input.template ?? aliases[input.name] ?? input.name
-  const def = ENEMY_ROSTER[key]
+  const requested = input.template ?? input.name
+  const key = Object.hasOwn(aliases, requested) ? aliases[requested] : requested
+  const generic = input.template !== undefined && Object.hasOwn(COMBAT_TEMPLATES, input.template) ? COMBAT_TEMPLATES[input.template] : undefined
+  if (generic) {
+    if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) throw new Error('中性模板须同时指定实际敌人name，不能把模板当作敌种')
+    if (['minion-elemental'].includes(generic.id) && !input.element) throw new Error('元素模板须显式指定实际元素')
+  }
+  const def = generic ? { name: generic.id, threat: generic.threat, mechanic: generic.mechanic, element: null }
+    : Object.hasOwn(ENEMY_ROSTER, key) ? ENEMY_ROSTER[key] : undefined
   if (input.template !== undefined && def === undefined) throw new Error(`未知敌人模板「${input.template}」`)
   if (def === undefined && input.threat === undefined) throw new Error('敌人必须指定已启用模板或显式 threat')
   if (def !== undefined && input.threat !== undefined && input.threat !== def.threat) {
@@ -66,11 +88,12 @@ export function resolveEnemy(input) {
   }
   return {
     ...input,
-    name: input.name ?? def?.name,
+    name: def?.mainline ? def.name : input.name ?? def?.name,
     template: def?.name ?? null,
     threat,
     element,
     mechanic: def?.mechanic ?? '普通',
+    ...(def?.mainline ? { mainline: structuredClone(def.mainline) } : {}),
   }
 }
 

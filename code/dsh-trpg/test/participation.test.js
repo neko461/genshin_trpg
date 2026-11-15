@@ -17,7 +17,7 @@ function fixture(t, demo = false) {
   if (!demo) call('trpg_char', { op: 'create', id: 'pc', name: '测试者' })
   const party = (action, extra = {}) => call('trpg_party', { op: 'traveler', action, reason: '测试实际事件', ...extra })
   const open = () => call('trpg_scene', { op: 'open', goal: '调查风灾现场', location: '林地', safe: true })
-  const battle = (template = '丘丘人') => call('trpg_combat', { op: 'start', enemies: [{ id: 'e', template }] })
+  const battle = (template = '丘丘人') => call('trpg_combat', { op: 'start', enemies: [{ id: 'e', ...(typeof template === 'string' ? { template } : template) }] })
   return { root, call, read, party, open, battle, journal: new Journal(root, 'solo', 'case') }
 }
 
@@ -30,7 +30,7 @@ test('新团不自动结识旅行者，主线调查和独行战斗不需要他',
   f.call('trpg_check', { actor: 'pc', attribute: '感知', purpose: '核实风灾证据' })
   f.call('trpg_state', { op: 'addThread', id: 'dragon_tracks', text: '将实际取得的证据交骑士团鉴定' })
   assert.throws(() => f.call('trpg_check', { actor: 'pc', helpers: ['traveler'] }), /不在当前场景/)
-  f.battle('急冻树')
+  f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' })
   const b = f.read().battle
   assert.deepEqual(b.party.map(a => a.id), ['pc'])
   assert.equal(b.independentSolo, true)
@@ -96,7 +96,7 @@ test('不在场同伴不受物品、短休、休整或奖励治疗影响', t => 
 })
 
 test('独行时敌人群攻/单体只选当前参战者，不能远程协助和治疗', t => {
-  const f = fixture(t, true); f.open(); f.party('leave'); f.battle('急冻树')
+  const f = fixture(t, true); f.open(); f.party('leave'); f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' })
   const before = f.read()
   assert.throws(() => f.party('return'), /战斗中/)
   assert.throws(() => f.call('trpg_combat', { op: 'act', actor: 'pc', action: 'assist', target: 'traveler' }), /不在本场战斗/)
@@ -126,7 +126,7 @@ test('已有同行存档保持原强度，明确无同行旧档兼容过滤且�
     assert.equal(loaded.state.party.traveler.present, !avoid)
     assert.equal(f.journal.load().party, undefined)
     assert.deepEqual(f.journal.verify(), before)
-    f.open(); f.battle('急冻树')
+    f.open(); f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' })
     const s = f.read()
     assert.equal(s.party.traveler.present, !avoid)
     assert.deepEqual(s.battle.party.map(a => a.id), avoid ? ['pc'] : ['pc', 'traveler'])

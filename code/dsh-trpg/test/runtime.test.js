@@ -201,7 +201,7 @@ test('攻击按角色卡与存档扣血/扣能量，不能自填档位或跳轮'
 
 test('战斗胜利与轮次均持久化，持续防御会在第4轮结束', (t) => {
   const f = fixture(t, { d6Source: () => 3 }); open(f)
-  f.call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树', id: 'e' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰', id: 'e' }] })
   for (let i = 0; i < 40 && !f.read().battle.over; i++) {
     const b = f.read().battle, t = b.order[b.cursor]
     if (!t) f.call('trpg_combat_advance', {})
@@ -310,7 +310,7 @@ test('多人工具路由不依赖全局活动档，未满3人不能开正式多�
   assert.throws(() => call('trpg_combat', { op: 'start', enemies: [{ name: '丘丘人' }] }))
   call('trpg_char', { op: 'create', id: 'b', scheme: '专精' })
   call('trpg_char', { op: 'create', id: 'c', scheme: '通才' })
-  const result = call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树' }] })
+  const result = call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰' }] })
   assert.equal(result.state.battle.enemies[0].max_hp, 210)
   assert(!result.state.characters.traveler)
   assert.equal(f.read().mode, 'solo')
@@ -332,7 +332,7 @@ function setup(f, mutate) {
 }
 test('冻结只取消首领下一次攻击，不跳过整轮两个攻击', (t) => {
   const f = fixture(t); open(f)
-  f.call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树', id: 'e' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰', id: 'e' }] })
   setup(f, (s) => { s.battle.enemies[0].attached_element = '冰' })
   const hit = f.call('trpg_combat', { op: 'act', actor: 'pc', action: 'skill', target: 'e' })
   assert.equal(hit.damage.reaction, '冻结')
@@ -345,7 +345,7 @@ test('冻结只取消首领下一次攻击，不跳过整轮两个攻击', (t) =
 
 test('燃烧在两个轮末扣血且不凭空增加独立行动', (t) => {
   const f = fixture(t); open(f)
-  f.call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树', id: 'e' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰', id: 'e' }] })
   setup(f, (s) => { s.characters.pc.element = '火'; s.battle.enemies[0].attached_element = '草' })
   const hit = f.call('trpg_combat', { op: 'act', actor: 'pc', action: 'skill', target: 'e' })
   assert.equal(hit.damage.reaction, '燃烧')
@@ -361,7 +361,7 @@ test('燃烧在两个轮末扣血且不凭空增加独立行动', (t) => {
 
 test('结晶护盾归攻击者，敌人命中目标值 +1 后受击消耗', (t) => {
   const f = fixture(t); open(f)
-  f.call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树', id: 'e' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰', id: 'e' }] })
   setup(f, (s) => { s.characters.pc.element = '岩'; s.battle.enemies[0].attached_element = '火' })
   const hit = f.call('trpg_combat', { op: 'act', actor: 'pc', action: 'skill', target: 'e' })
   assert.equal(hit.state.characters.pc.crystal, true)
@@ -409,7 +409,7 @@ test('如雷额外攻击的最终反应伤害减半，不只是武器部分减�
   setup(f, (s) => {
     for (const slot of ['生之花', '死之羽', '理之冠']) s.characters.pc.gear.artifacts[slot] = makeArtifact({ set: '如雷的盛怒', slot, quality: 4 })
   })
-  f.call('trpg_combat', { op: 'start', enemies: [{ name: '急冻树', id: 'e' }] })
+  f.call('trpg_combat', { op: 'start', enemies: [{ name: '测试冰系首领', template: 'boss-core', element: '冰', id: 'e' }] })
   setup(f, (s) => { s.battle.enemies[0].attached_element = '火' })
   f.call('trpg_combat', { op: 'act', actor: 'pc', action: 'attack', target: 'e' })
   assert.equal(f.read().battle.order[f.read().battle.cursor].id, 'pc')

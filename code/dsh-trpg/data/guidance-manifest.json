@@ -98,5 +98,47 @@
     "id": "mainline.growth",
     "source": "mainline",
     "heading": "十三、成长节点与可见效果"
+  },
+  {
+    "id": "mainline.continuity.abyss",
+    "source": "mainline",
+    "parent": "mainline.continuity",
+    "heading": "深渊污染与禁忌知识的裁定边界（2026-10-29）",
+    "topic": "abyss"
+  },
+  {
+    "id": "mainline.continuity.leyline",
+    "source": "mainline",
+    "parent": "mainline.continuity",
+    "heading": "地脉记录与世界树的阶段边界（2026-10-29）",
+    "topic": "leyline"
+  },
+  {
+    "id": "mainline.continuity.history",
+    "source": "mainline",
+    "parent": "mainline.continuity",
+    "heading": "历史素材的使用与年代核对（2026-10-29）",
+    "topic": "history"
+  },
+  {
+    "id": "mainline.chapters.natlan",
+    "source": "mainline",
+    "parent": "mainline.chapters",
+    "heading": "纳塔夜神之国、古名与还魂边界（2026-10-29）",
+    "topic": "natlan"
+  },
+  {
+    "id": "mainline.chapters.moon",
+    "source": "mainline",
+    "parent": "mainline.chapters",
+    "heading": "挪德卡莱人物出场与月之权能阶段（2026-10-29）",
+    "topic": "moon"
+  },
+  {
+    "id": "mainline.long-quests.narzissenkreuz",
+    "source": "mainline",
+    "parent": "mainline.long-quests",
+    "heading": "水仙十字的机构与人物阶段（2026-10-29）",
+    "topic": "narzissenkreuz"
   }
 ]

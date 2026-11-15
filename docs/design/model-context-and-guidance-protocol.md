@@ -98,3 +98,7 @@ trpg_rules已拆至engine/rule-reference.js，仅构造选中的建卡/检定/�
 记录仅有时间、哈希会话标识、inputTokens/outputTokens/cacheReadTokens/cacheWriteTokens/totalTokens。inputTokens按本地SDK定义为未缓存输入，缓存读写单列；未报告的可选字段为null，不能解释成0。相同请求帧去重，日志2MiB轮转并保留上一份；写入失败不阻断游戏。TRPG_USAGE_LOG=0可关闭。
 
 在插件目录运行npm run usage:report查看当前日志汇总。calls表示记录到usage的次数，不保证涵盖所有请求。npm run context:bench可在自动清理的临时夹具上比较工具字符量，它不请求模型、也不冒充实际token计费。当前没有真人会话的前后对照，仍须重载宿主后在同一情境验收叙事质量、默认骰子动画和实际token。
+
+### 专题子节读取与标题维护
+
+现支持 abyss/leyline/history/natlan/moon/narzissenkreuz 六个topic；catalog返回稳定sectionId及parent。父分区仍逐字覆盖源文档，子节是父内容的读取视图，不重复拼入全文。gm顶层#、mainline的##增删改名或重排必须同步manifest；已注册###变更同步子节定义并运行guidance-loading测试。完整验收项见round-two-acceptance-checklist。

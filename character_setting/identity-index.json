@@ -1,0 +1,94 @@
+{
+  "note": "稳定身份主档索引；阶段改变不覆盖，用户新裁定优先",
+  "groups": [
+    {
+      "name": "散兵/流浪者",
+      "identityRef": "daoqi-017",
+      "entries": [
+        "daoqi-017",
+        "xumi-013"
+      ]
+    },
+    {
+      "name": "阿蕾奇诺",
+      "identityRef": "fengdan-007",
+      "entries": [
+        "fengdan-007",
+        "zhidong-013"
+      ]
+    },
+    {
+      "name": "达达利亚",
+      "identityRef": "liyue-031",
+      "entries": [
+        "liyue-031",
+        "zhidong-018"
+      ]
+    },
+    {
+      "name": "潘塔罗涅",
+      "identityRef": "liyue-032",
+      "entries": [
+        "liyue-032",
+        "zhidong-015"
+      ]
+    },
+    {
+      "name": "法尔伽",
+      "identityRef": "mengde-013",
+      "entries": [
+        "mengde-013",
+        "nuodekalai-014"
+      ]
+    },
+    {
+      "name": "小杜林/新杜林",
+      "identityRef": "mengde-021",
+      "entries": [
+        "mengde-021",
+        "mengde-024",
+        "nuodekalai-013"
+      ],
+      "note": "主档mengde-021指新杜林；mengde-024为化形前阶段。旧魔龙仅是主档中的历史背景，不属于本组身份，不继承其仇恨或自动继承其记忆。"
+    },
+    {
+      "name": "卡皮塔诺",
+      "identityRef": "nata-021",
+      "entries": [
+        "nata-021",
+        "zhidong-012"
+      ]
+    },
+    {
+      "name": "哥伦比娅",
+      "identityRef": "nuodekalai-001",
+      "entries": [
+        "nuodekalai-001",
+        "zhidong-017"
+      ]
+    },
+    {
+      "name": "莉奈娅",
+      "identityRef": "nuodekalai-009",
+      "entries": [
+        "nuodekalai-009",
+        "zhidong-024"
+      ]
+    },
+    {
+      "name": "桑多涅",
+      "identityRef": "nuodekalai-012",
+      "entries": [
+        "nuodekalai-012",
+        "zhidong-016"
+      ]
+    }
+  ],
+  "fieldAuthority": {
+    "stable": "identityRef主档：同一人对应、基本来历与身份来源；确认的新裁定先同步主档及引用",
+    "phase": "timeline及本档事件：生死、记忆、任职、权能与可行动状态，不继承主档早期状态",
+    "local": "地区条目：当前地点、在地关系、可用入口，须有实际在场与事件依据",
+    "knowledge": "具体秘密逐条分级与揭示条件；地区后期档不自动解锁角色知识",
+    "conflict": "同字段同阶段实质矛盾记录待裁定，不按文件日期、地区顺序或拼接正文裁决"
+  }
+}

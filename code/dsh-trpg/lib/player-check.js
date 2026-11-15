@@ -29,17 +29,19 @@ export async function playerCheck(runtime, args, exec, askPlayer, options, tool 
     // Validate on a clone with fixed probe faces; no real RNG, journal writes, or resource changes.
     const probe = new Runtime({ root: runtime.root, d6Source: () => 3 })
     if (combat && state.characters[input.actor]?.type !== 'player') throw new Error('玩家提交入口仅用于玩家角色，队友按主持约定行动')
-    const preview = (combat
+    const previewResult = (combat
       ? playerAction(structuredClone(state), { ...input, action: input.action ?? 'attack' }, probe.rng)
-      : probe.scene(structuredClone(state), { ...input, op: 'check' })).check
+      : probe.scene(structuredClone(state), { ...input, op: 'check' }))
+    const preview = previewResult.check
     if (!preview) throw new Error('该动作不需要掷骰，请直接使用战斗动作工具')
     const b = preview.breakdown
     const signed = value => value >= 0 ? `+${value}` : String(value)
     const details = [
-      input.purpose ?? (combat ? `战斗行动：${input.action ?? 'attack'} → ${input.target ?? '脱离战斗'}` : state.scene.goal),
+      input.purpose ?? (combat ? `战斗行动：${input.action ?? 'attack'} → ${input.targets?.join('、') ?? input.target ?? '脱离战斗'}` : state.scene.goal),
       `角色：${state.characters[input.actor].name}；${input.attribute ?? '灵巧'} ${signed(b.attribute)}`,
       input.tag ? `标签：${input.tag} ${signed(b.tag)}` : '不使用标签',
-      `难度：${input.difficulty ?? '普通'} ${signed(b.difficulty)}；协助/处境 ${signed(b.circumstance)}；有效总修正 ${signed(Math.min(5, b.sum))}`,
+      `难度：${input.difficulty ?? (previewResult.hits ? '困难' : '普通')} ${signed(b.difficulty)}；协助/处境 ${signed(b.circumstance)}；有效总修正 ${signed(Math.min(5, b.sum))}`,
+      ...(previewResult.hits ? [`多目标覆盖依据：${input.scopeReason}。共用一次2d6，每个目标分别按自身附着和减伤结算，减伤前总伤害×${previewResult.damageScale}，仅消耗一次行动及一次技能费用。`] : []),
       input.risk ? `可预见风险：${input.risk}` : '风险按GM刚才的公开说明；不在提交后临时追加条件。',
       ...(input.retreatCost ? [`仅代价成功时额外支付：${input.retreatCost.reason}${input.retreatCost.quantity ? `（${input.retreatCost.quantity}份）` : ''}。完整成功不支付此项；撤退本身的任务取舍另算。`] : []),
       ...(combat ? ['提交后按真实战斗规则结算命中、伤害、资源与回合；取消不消耗行动。'] : []),

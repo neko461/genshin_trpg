@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "notice": "敌种资料正本；text为用户外观草稿，尚未核实正史。null表示未确认，不代表无元素或无能力。变体不自动继承父条目外观。",
+  "entries": [
+    {
+      "id": "hilichurl",
+      "name": "丘丘人",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-melee",
+      "element": null,
+      "text": "体型较矮的类人形个体，面具覆盖面部，通常看不到五官。面具轮廓、身形与手中装备是现场辨认的主要特征。持棍、持斧等变体分别记录，不能仅凭通称就认定每个个体使用同一种武器。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "hilichurl-shooter",
+      "name": "丘丘射手",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-ranged",
+      "element": null,
+      "text": "体型较矮的类人形射手，以面具遮住面部，双手端持弩具。瞄准时抬起弩身，箭矢随弩口指向目标；弩具是它与近战个体的明显区别。是否使用元素箭及其表现，以实际射手变体为准。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "slime",
+      "name": "史莱姆",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-elemental",
+      "element": null,
+      "text": "外形圆润、呈团状的元素生物，身体有柔软的胶质感，移动时会挤压、鼓起或回弹。主体色泽通常与其元素属性相关，但不同大小与元素变体还可能具有不同的表面结构；外壳、附属物等细节应按具体变体填写，不能只用换色概括所有差异。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "treasure-hoarder-scout",
+      "name": "盗宝团斥候",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-melee",
+      "element": null,
+      "text": "普通人类体态的盗宝团成员，常以黑色三角形面巾蒙住口鼻，面巾上方仍可观察眼神与头部朝向。衣着、手中的兵器或工具按实际个体描述，不能把所有盗宝团成员都写成同一种持械者。面巾和装备只是辨识线索，不单独证明某个陌生人的身份。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "treasure-hoarder-potioner",
+      "name": "盗宝团药剂师",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-elemental",
+      "element": null,
+      "text": "原稿所写的常见个体以男性为主，具有普通人类体态，常用深色面巾遮住口鼻，携带可供投掷的药剂瓶。准备投掷时，手中瓶罐及取用药剂的动作比笼统的盗宝团装束更易辨认。药剂的颜色与可见反应按本次具体类型描述，不能由外形直接推定所有药效。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "nobushi",
+      "name": "野伏众",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-melee",
+      "element": null,
+      "text": "稻妻流浪武士中的持刀个体，穿和服式布衣，戴草编斗笠，手持太刀。斗笠的帽缘遮住部分面部，刀身、握刀姿态与布衣轮廓构成主要辨识点。这里保留的是原稿中的持刀形象；其他武装的野伏众应有各自描述，不能一律套用太刀与同一顶斗笠。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "fungus",
+      "name": "蕈兽",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-elemental",
+      "element": "草",
+      "text": "主体常由菌帽与菌柄构成，呈现鲜明的菌类轮廓；不同个体的菌帽形状、色泽和移动方式需要分别观察。部分个体会以身体撞击，另一些能够发出元素攻击，出手时的可见表现按实际变体说明；不能把所有蕈兽都写成既会冲撞又会远程施法。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "mitachurl",
+      "name": "丘丘暴徒",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-charge",
+      "element": null,
+      "text": "体型明显高于普通丘丘人的强壮个体，肩背宽厚，上半身与双臂的肌肉突出，力量感主要来自粗壮的躯干和上肢。持斧型以双手握住大型斧具，挥砍时带动肩臂和身体转向。斧具不是整个通称的固定装备；持盾等其他外形须查具体变体。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "fatui-skirmisher",
+      "name": "愚人众先遣队",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-armor",
+      "element": null,
+      "text": "本条是先遣队的通称，不对应唯一外形。具体士兵可按武装区分：冰铳与水铳重卫士使用不同的重型铳具，火铳游击兵持长铳，雷锤前锋军持战锤，风拳前锋军以拳套格斗，岩使游击兵使用施法器。登场时读取对应兵种的独立资料，不能只写成统一的元素盾兵，也不能混入萤术士或其他愚人众成员的外形。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "eremite-caster",
+      "name": "镀金旅团术士",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-summon",
+      "element": null,
+      "text": "以须弥沙漠佣兵的服饰与人类体态为基础，原稿中有男性和女性两类形象。部分个体用红色缎带缠住头部并遮住眼睛；男性形象可见裸露上身，女性形象则以长袍或布制服饰形成不同轮廓。这里保留的是若干外观草稿，不代表所有术士都蒙眼、所有男性都赤膊或所有女性都穿同款衣袍；具体武装与装束按实际敌种确认。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "clockwork-meka",
+      "name": "发条机关",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-core",
+      "element": null,
+      "text": "具有明显金属质感的可行动机关，外壳可呈黄铜色，关节与装甲部件形成清晰的机械轮廓。不同型号可有人形或其他形体，不能把整类机关都描述为人形。装备发射装置的型号可能从相应部位射出弹丸或元素攻击，发射位置与元素表现按实际型号核对；是否警戒或敌对取决于用途、指令和当前场景，不能仅凭外观认定它平时必然中立。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。",
+      "sources": [
+        {
+          "title": "维护机关·技术演示型（社区图鉴，佐证存在非人形用途）",
+          "url": "https://wiki.biligame.com/ys/%E7%BB%B4%E6%8A%A4%E6%9C%BA%E5%85%B3%C2%B7%E6%8A%80%E6%9C%AF%E6%BC%94%E7%A4%BA%E5%9E%8B"
+        }
+      ]
+    },
+    {
+      "id": "wild-hunt",
+      "name": "狂猎幽徒",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-anchor",
+      "element": null,
+      "text": "原稿所描写的个体呈褪色的人形幽影：身体与衣物以黑、白等低饱和色调为主，头部所在的位置显出紫色火焰，与身体形成强烈反差。衣物保留近似人类穿着的轮廓，使它远看仿佛失去色彩的行人。紫焰和幽影是本条待核对的视觉草稿，不据此断定其生前身份，也不由外观自动推导它会无差别攻击所有其他生物。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。",
+      "sources": [
+        {
+          "title": "荒野幽徒（社区图鉴，仅核对对象背景，不据此确认全部颜色与行为草稿）",
+          "url": "https://wiki.biligame.com/ys/%E8%8D%92%E9%87%8E%E5%B9%BD%E5%BE%92"
+        }
+      ]
+    },
+    {
+      "id": "fairy-guard",
+      "name": "妖精戍卫",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-armor",
+      "element": "冰",
+      "text": "本条保留原稿用于至冬地区守卫的两种不同外形草稿：一种是身形娇小、能够飞行的风仙形象；另一种是长着虎形头部、躯体强壮、直立行走的个体。描写时分别突出小体型与空中动作，或兽形头部、粗壮四肢与直立姿态，不把两种轮廓混写在同一个身体上。具体种名、氏族及是否属于同一守卫编制仍待核对；这段外观不表示整个妖精族群都敌对，也不证明它们只存在于一个地区。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "dvalin",
+      "name": "风魔龙·特瓦林",
+      "aliases": [
+        "风魔龙",
+        "特瓦林",
+        "裂空的魔龙"
+      ],
+      "element": "风",
+      "combatTemplate": "boss-core",
+      "text": "【身份与形象】特瓦林是蒙德的东风之龙。巨龙展开六翼，以飞行、俯冲和风之吐息形成压迫；外观描写应突出龙的巨大身躯、翼展和空中动作，不写成普通风元素魔物。\n【主线背景】与杜林交战留下的毒血侵蚀，加上深渊势力的利用，使昔日守护者成为风灾的中心。玩家应在调查和交战中逐步发现原因，不能由普通路人提前讲完隐藏真相。\n【交战目标】在风龙废墟争取接近毒血凝块的机会，解除深渊干扰并协助净化，救回特瓦林。旅行者的净化能力和温迪的沟通、引导应有实际作用；玩家可承担破除阻碍、攻击凝块或保护净化过程的关键行动。",
+      "sources": [
+        {
+          "title": "HoYoWiki：杜林（官方站点资料，含六翼与历史交战）",
+          "url": "https://wiki.hoyolab.com/m/genshin/entry/4903?lang=zh-tw",
+          "kind": "official-host-wiki"
+        },
+        {
+          "title": "原神官方过场动画：命中未定的屠龙（特瓦林名称）",
+          "url": "https://www.youtube.com/watch?v=C6x7K2Pi8Xg",
+          "kind": "official"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "蒙德",
+        "objective": "争取破除毒血凝块与净化窗口，救回特瓦林；战斗胜利不等于杀死特瓦林或自动完成净化。",
+        "adaptation": "采用核心互动：暴露凝块时攻击、借风场接近或牵制；一次成功互动取消下一次单体并提供既有暴露效果。HP仅为本场压制进度。高空移动必须先建立安全路径，不让无飞行能力角色凭空腾空。"
+      }
+    },
+    {
+      "id": "tartaglia",
+      "name": "「公子」达达利亚",
+      "aliases": [
+        "公子",
+        "达达利亚",
+        "「公子」",
+        "公子[达达利亚]",
+        "公子·达达利亚"
+      ],
+      "element": "水",
+      "combatTemplate": "boss-charge",
+      "text": "【身份与形象】愚人众执行官「公子」达达利亚，以年轻武人的姿态出现。描写要区分他的日常人形与魔王武装：前者能以弓箭及水元素兵刃作战，后者呈更高大的覆甲轮廓；不能一见面就默认已经变身。\n【交战特征】黄金屋交锋涉及水元素、雷元素邪眼及魔王武装，不能始终当作普通水弓手。形态变化须给玩家看得见的预兆与应对机会，不凭阶段转换恢复全部HP或附赠独立行动。\n【剧情边界】这一场是黄金屋冲突，并非璃月全部危机。击退公子不等于杀死他，也不自动阻止随后发生的魔神危机。",
+      "sources": [
+        {
+          "title": "原神官方角色预告：百无禁忌",
+          "url": "https://www.bilibili.com/video/BV1J5411V7or/",
+          "kind": "official"
+        },
+        {
+          "title": "HoYoWiki：达达利亚（官方站点人物资料）",
+          "url": "https://wiki.hoyolab.com/pc/genshin/entry/7482?lang=zh-cn",
+          "kind": "official-host-wiki"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "璃月",
+        "objective": "阻止黄金屋冲突中的威胁并击退对手；黄金屋战果与后续魔神危机分别结算。",
+        "adaptation": "采用蓄力互动：预告突进或重击的方向，允许闪避、干扰和借地形打断。默认本场攻击以水结算；雷邪眼/魔王武装须在开战前说明本场简化取舍，目前不会按形态自动切换元素。"
+      }
+    },
+    {
+      "id": "signora",
+      "name": "「女士」",
+      "aliases": [
+        "女士",
+        "席诺拉",
+        "焚尽的炽炎魔女"
+      ],
+      "element": "冰",
+      "combatTemplate": "boss-armor",
+      "text": "【身份与形象】愚人众执行官「女士」。人形时以华丽服饰、遮面饰件及冷霜构成识别点；火焰形态的轮廓与蛾翼意象须和先前形态区分，不能把冰霜与炽炎描写成同一套始终不变的外壳。\n【交战特征】御前决斗涉及冰与火两个阶段，寒冷、灼热和场地装置应先呈现可见征兆。不能因玩家不知道原作机制而无提示持续扣血。\n【剧情边界】决斗、胜负和战后的御前处置是不同事件；不能由普通攻击HP归零直接替代后续剧情，也不能在已结束的时间线上安排活体重复挑战。",
+      "sources": [
+        {
+          "title": "HoYoWiki：女士（官方站点人物资料）",
+          "url": "https://wiki.hoyolab.com/pc/genshin/entry/7480?lang=zh-cn",
+          "kind": "official-host-wiki"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "稻妻",
+        "objective": "完成御前决斗；战斗胜负与雷电将军的后续处置分别叙述和记录。",
+        "adaptation": "采用护甲互动：减伤+10，合法反应、重击或场景装置可拆解。默认冰伤；炽炎形态、严寒/灼热条和环境装置没有独立自动结算，不临时追加无记录的持续伤害；开战前须说明简化方案。"
+      }
+    },
+    {
+      "id": "all-devouring-narwhal",
+      "name": "吞星之鲸",
+      "aliases": [
+        "星海巨鲸"
+      ],
+      "element": "水",
+      "combatTemplate": "boss-core",
+      "text": "【身份与形象】体量庞大的异界鲸形生命。登场时突出它如巨鲸般穿行空间的轮廓、身体掠过战场的尺度与吞噬动作，不把它缩写成水里的一条普通鲸鱼。\n【交战特征】外部鲸形与鲸腹内部的战斗空间需要明确区分；内部威胁不是额外免费加入的一只完整首领。玩家应知道当前攻击的是何种目标，以及如何回到外部战场。\n【主线位置】它与枫丹预言危机的高潮相关。那维莱特与其他相关角色的行动应保留实际作用；玩家参与制造破绽、对抗内部威胁或协作击退，不以普通武器单独斩杀巨鲸来替代危机的解决过程。",
+      "sources": [
+        {
+          "title": "原神官网：全新强敌——吞星之鲸",
+          "url": "https://genshin.hoyoverse.com/zh-tw/news/detail/113556",
+          "kind": "official"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "枫丹",
+        "objective": "配合枫丹危机中的关键行动击退巨鲸；鲸腹战果、外部战果和危机解除分别核对。",
+        "adaptation": "采用核心互动；鲸腹/破绽只作同一首领的互动窗口，成功后取消下一次单体。默认外部水伤；内部雷伤与荒芒互动未自动实现，不能口头追加新血条、免疫或额外攻击。"
+      }
+    },
+    {
+      "id": "lord-of-eroded-primal-fire",
+      "name": "蚀灭的源焰之主",
+      "aliases": [
+        "深渊拟造古斯托特",
+        "深渊拟造·古斯托特",
+        "古斯托特",
+        "源焰之主"
+      ],
+      "element": "火",
+      "combatTemplate": "boss-anchor",
+      "text": "【身份与形象】深渊力量所呈现的魔龙形象，应突出龙形、漆黑侵蚀与焰光，而非把它写成一般的人类纵火者。使用首领名录名称「蚀灭的源焰之主」；古斯托特及深渊拟造古斯托特保留为检索别名。\n【主线位置】纳塔对抗深渊侵入的关键强敌，关联地脉、记忆和深渊拟造。相关真相通过调查、战场表现及知情角色逐步揭示，不由普通人预先全知说明。\n【交战目标】打断侵蚀并参与终局协作，玛薇卡、旅行者与纳塔方面的关键行动不能被删去。玩家可承担破除侵蚀连接、打开进攻窗口等有实际后果的任务，不让剧情同伴旁观整场。",
+      "sources": [
+        {
+          "title": "HoYoWiki：炽烈的还魂诗（含原神官方强敌介绍入口）",
+          "url": "https://wiki.hoyolab.com/pc/genshin/entry/7411?lang=zh-cn",
+          "kind": "official-host-wiki"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "纳塔",
+        "objective": "破除侵蚀连接，为对抗深渊的终局行动创造条件；本场压制成功不自动解决纳塔全部危机。",
+        "adaptation": "采用锚点互动，成功取消下一次单体；默认火伤是跑团攻击口径，不表示深渊属于第八元素。原作复杂护盾、场地转换及特殊支援未自动实现，不另叠锁血和无限复活。"
+      }
+    },
+    {
+      "id": "rerir",
+      "name": "「猎月人」雷利尔",
+      "aliases": [
+        "猎月人",
+        "「猎月人」",
+        "雷利尔"
+      ],
+      "element": null,
+      "combatTemplate": "boss-charge",
+      "text": "【身份与形象】官方剧情中的「猎月人」雷利尔，是挪德卡莱主线的追猎者。登场应突出追击的方向、逼近的动作及月下对峙的场面；不同形态的细部外观仍待依据对应画面逐项复核，不将普通狂猎幽徒的外观套给他。\n【主线位置】他的交锋是剧情事件，不作为每周刷新的常驻副本。月纱与同伴协作所创造的反制机会应有明确前因，不能凭空出现一件必胜道具。\n【交战目标】在已建立的追猎冲突中寻找并运用反制条件；顶级战力的介入提供玩家能够利用的机会，而不是一句旁白自动清场。\n【历史关联（GM）】涉及坎瑞亚、深渊及赤月遗民索琳蒂丝的经历；通过本章调查与可靠记忆逐步揭示，不能当路人公开常识。猎月人高潮中，哥伦比娅、旅行者及伙伴的反制准备应有实际作用。月之门由相应权能开启并由强力协作者维持；不能预设博士战后的三月夺回已经发生，或把送入门中等同确认死亡。",
+      "sources": [
+        {
+          "title": "原神官方过场动画：银月下的追猎（CV列明猎月人雷利尔）",
+          "url": "https://www.bilibili.com/video/BV1CYszz8Eba/",
+          "kind": "official"
+        },
+        {
+          "title": "原神官方过场动画：奇袭（反制与协作）",
+          "url": "https://www.bilibili.com/video/BV1LhyaBtE7P/",
+          "kind": "official"
+        },
+        {
+          "title": "命运的回声（任务转录，核对霜月权能及月之门协作）",
+          "url": "https://wiki.biligame.com/ys/命运的回声",
+          "kind": "game-transcript"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "挪德卡莱",
+        "objective": "完成调查与伙伴反制准备，突破猎月人的追猎威胁；不要求提前完成博士战后的三月夺回，送入月之门也不自动判定死亡。",
+        "adaptation": "采用蓄力互动：公开追击方向与安全区，成功干扰取消下一次群攻。本条尚未确认固定七元素攻击，null按当前引擎采用无元素伤害简化，不代表其原作能力仅为物理；变身和月之权能不自动执行。"
+      }
+    },
+    {
+      "id": "dottore-lunar",
+      "name": "「博士」多托雷",
+      "aliases": [
+        "三月博士",
+        "博士",
+        "「博士」",
+        "多托雷",
+        "博士·多托雷"
+      ],
+      "element": null,
+      "combatTemplate": "boss-anchor",
+      "text": "【名称与形象】本条对应取得月之权能后的「博士」多托雷。「三月博士」仅为检索别名，不作为官方姓名，也不指日历三月。描写围绕对峙中的人物、月之权能与异界裂隙展开；具体服饰和形态细节仍待对应官方画面复核，不混用其早期切片的外形。\n【交战特征】月之权能能改变战场规则并设下禁令，异界裂隙构成可处理的威胁来源。GM须先让玩家知道禁令和可见后果，再处理违令；不能临时发明玩家已在上轮触犯的规则。\n【剧情边界】这是挪德卡莱相关高潮的对手，不因须弥已出现博士就提前开放本形态。人物身份、权能来源和最终结局只按当前章节已发生的事实透露。\n【三月的含义（GM）】恒月·艾莉亚、霜月·卡侬、虹月·桑娜妲是原初三月；取得相关力量的博士与后来成为新月的哥伦比娅是不同对象。载体、承载者及被夺/夺回按各次事件记录，不能把百科的后期现状直接当成本档当前。哥伦比娅在相应阶段允许本人出场与协作，不沿用永久禁接触。",
+      "sources": [
+        {
+          "title": "原神官方过场动画：赝月之陨（CV列明博士多托雷）",
+          "url": "https://www.youtube.com/watch?v=eXTY1gx1OeA",
+          "kind": "official"
+        },
+        {
+          "title": "原神月之四版本更新说明·全新敌人（官方公告转载，非官网原页）",
+          "url": "https://news.17173.com/content/01152026/220947241.shtml",
+          "kind": "official-reprint"
+        },
+        {
+          "title": "北陆图书馆·三月（用户提供的社区汇总）",
+          "url": "https://wiki.biligame.com/ys/北陆图书馆",
+          "kind": "community"
+        }
+      ],
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "reviewStatus": "user-draft",
+      "notes": "官方名称与剧情资料的中文转述；外观为供复核的简述，不是官方原文。数值、主机制与简化方案属于本跑团改编。",
+      "mainline": {
+        "region": "挪德卡莱",
+        "objective": "识别并突破事先公开的禁令和裂隙威胁，争取终局对抗的机会；不提前宣布任何切片或本体的结局。",
+        "adaptation": "采用锚点互动，处理裂隙力量来源后取消下一次单体。无固定默认元素时按无元素攻击简化，开战前须说明；禁令惩罚、时间干涉、元素轮换等无专用引擎，不能凭文字直接扣资源、回档或追加行动。"
+      }
+    },
+    {
+      "id": "hilichurl-club",
+      "name": "丘丘人·持棍",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "hilichurl",
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "hilichurl-axe",
+      "name": "丘丘人·持斧",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "hilichurl",
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "mitachurl-axe",
+      "name": "丘丘暴徒·持斧",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "mitachurl",
+      "combatTemplate": null,
+      "element": null,
+      "text": "高大粗壮的持斧丘丘暴徒，肩背宽厚，上半身与双臂肌肉发达。双手握住大型斧具，起手时先调整握柄与身体朝向，挥砍时肩臂随斧头转动；体态、斧具和劈砍姿势共同构成辨识点。身高只作现场相对描述，不把原稿的约数作为所有个体的固定数值。",
+      "reviewStatus": "user-draft",
+      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。"
+    },
+    {
+      "id": "cicin-mage",
+      "name": "萤术士",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "mirror-mage",
+      "name": "藏镜术士",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "ruin-guard",
+      "name": "遗迹守卫",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "land-cruiser",
+      "name": "巡陆艇",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "lawachurl",
+      "name": "丘丘王",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": null,
+      "element": null,
+      "text": "",
+      "reviewStatus": "pending",
+      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+    },
+    {
+      "id": "fatui-cryo-gunner",
+      "name": "愚人众先遣队·冰铳重卫士",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": "elite-armor",
+      "element": "冰",
+      "text": "【外观识别】体格宽厚的重装士兵，躯干和腰腹轮廓明显，背负供能装置，双手操持粗大的喷射铳；辨认时重点看铳口的冷气和喷出的白色冰雾，不与水铳的水弹混写。\n【行为与预兆】会向前方扇面喷洒寒霜；抬铳、转向和铳口积起冷气可以作为现场预兆。近身撞击、强化后边推进边喷射等属于其动作特点。\n【跑团转换】现有冰元素护甲劲敌可表达冰伤、装甲及一次合法攻击；喷射的连续视觉效果不等于按秒追加伤害。方向、距离和绕后机会须由现场事实交代，不能把外观资料当自动命中、无限攻击或新增禁锢。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。冰雾方向压迫可用既有合法攻击呈现；不自动移植原游戏多段次数、抗性百分比或锁定追踪。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·冰铳重卫士：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E5%86%B0%E9%93%B3%E9%87%8D%E5%8D%AB%E5%A3%AB"
+        }
+      ]
+    },
+    {
+      "id": "fatui-hydro-gunner",
+      "name": "愚人众先遣队·水铳重卫士",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": null,
+      "element": "水",
+      "text": "【外观识别】与冰铳同属宽厚的重装轮廓，但使用水元素铳具；要描写抬起水铳、发出的水弹或激流，而不是白色霜雾。其与冰铳相近的体型不代表装备和职责相同。\n【行为与预兆】既可向目标发射水弹，也能向友军发射治疗水弹；注意其铳口转向敌人还是受伤同伴。玩家应能从实际射击方向和效果辨认其支援职责，而非一露面就自动知道全部能力。\n【跑团转换】敌方治疗水弹尚无数值动作，不能只写“同伴被治好”而不改变HP，也不能用攻击工具或场外trpg_apply伪装治疗。本条先不绑定模板；若采用仅水攻击的简化版本，须在开战前说明取舍，否则先补齐治疗结算。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。外观和原作行为参考已补；完整支援治疗玩法未实现，combatTemplate保留null，不能静默当成换色冰铳。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·水铳重卫士：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E6%B0%B4%E9%93%B3%E9%87%8D%E5%8D%AB%E5%A3%AB"
+        }
+      ]
+    },
+    {
+      "id": "fatui-pyro-gunner",
+      "name": "愚人众先遣队·火铳游击兵",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": "elite-armor",
+      "element": "火",
+      "text": "【外观识别】持长铳的游击兵，识别重点是肩臂架枪的姿态、修长的枪身及火焰射击，与两种重卫士的粗大喷射铳区分。\n【行为与预兆】倾向拉开距离后瞄准射击，近身时可能后撤再抬枪；枪口指向和架枪动作可提前呈现。\n【跑团转换】可用火元素护甲劲敌表达射击与装甲；连射作为一次合法攻击的叙述，不因此追加三次独立攻击。后撤不自动脱离战场、跳回合或获得无敌。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。远程站位是场景事实；现有模板不自动模拟射程与闪避。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·火铳游击兵：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E7%81%AB%E9%93%B3%E6%B8%B8%E5%87%BB%E5%85%B5"
+        }
+      ]
+    },
+    {
+      "id": "fatui-electro-hammer",
+      "name": "愚人众先遣队·雷锤前锋军",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": "elite-armor",
+      "element": "雷",
+      "text": "【外观识别】体格强壮、持大号战锤的前锋士兵；攻击重心在双臂和锤头，而不是铳具。雷元素强化时可用锤身和装备间的电光作为辨识细节。\n【行为与预兆】抬锤、沉肩和向前压近预示锤击或冲锋；不应像火铳兵一样始终站在远处射击。\n【跑团转换】可用雷元素护甲劲敌结算；原游戏连段、冲锋距离和范围伤害不自动带入。一次挥锤不能因叙述有多段就多扣几次血，反制机会按已呈现的前摇、障碍和合法互动裁定。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。只绑定已有雷伤/护甲结算，不新增冲锋额外行动或击倒锁。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·雷锤前锋军：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E9%9B%B7%E9%94%A4%E5%89%8D%E9%94%8B%E5%86%9B"
+        }
+      ]
+    },
+    {
+      "id": "fatui-anemo-boxer",
+      "name": "愚人众先遣队·风拳前锋军",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": null,
+      "element": "风",
+      "text": "【外观识别】以拳套和近身格斗为主要辨识物的前锋士兵，不手持长铳或战锤；注意其收拳、架臂和挡到战友身前的姿态。\n【行为与预兆】可能冲到目标或友军附近架起风障，承接部分元素攻击后反击；也能协助因装甲被击破而虚弱的战友恢复作战。这不等于复活已死亡的敌人。\n【跑团转换】敌方架盾反击、吸引与解除友军虚弱尚未形成专用结算，本条不绑定普通护甲模板。不能看见“风”便授予聚怪、复活或额外一整轮攻击，也不能以口头叙事跳过工具。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。风障反击与协助恢复不同于常驻元素甲；机制待实现/确认，combatTemplate为null。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·风拳前锋军：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E9%A3%8E%E6%8B%B3%E5%89%8D%E9%94%8B%E5%86%9B"
+        }
+      ]
+    },
+    {
+      "id": "fatui-geo-chanter",
+      "name": "愚人众先遣队·岩使游击兵",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "fatui-skirmisher",
+      "combatTemplate": null,
+      "element": "岩",
+      "text": "【外观识别】以施法器和引导岩元素的动作辨识的游击兵；描写其聚拢岩晶、施法或维持结界的姿态，不把它写成扛锤近战兵或喷射铳重卫士。\n【行为与预兆】可以发射岩晶，并在与其他愚人众协作时维持结界；持续引导会暴露其正在执行支援而非继续射击的意图。\n【跑团转换】范围结界阻挡弹道、友军增益与位移尚无专用数值结算，本条先不绑定模板。不能根据护甲二字就把保护自身和保护整个队伍当作同一种效果；若简化玩法，须事前说明，不自动加入全体减伤或无敌。",
+      "reviewStatus": "user-draft",
+      "notes": "有来源参考稿，外观为可继续校正的文字描述，不宣称全部细节已由官方图鉴确认。自身装甲与队伍结界须分别核对，不能以同一护甲模板覆盖全部职责；模板待确认。",
+      "sources": [
+        {
+          "title": "愚人众先遣队·岩使游击兵：游戏图鉴与行为整理（社区）",
+          "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E5%B2%A9%E4%BD%BF%E6%B8%B8%E5%87%BB%E5%85%B5"
+        }
+      ]
+    }
+  ]
+}

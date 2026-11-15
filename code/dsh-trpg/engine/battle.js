@@ -1,8 +1,8 @@
 import { startCombat, enemyAttackRoll, pickTarget, advanceRound } from './combat.js'
 import { resolveDamage, findReaction, REACTIONS } from './damage.js'
-import { DOT, INDEPENDENT_SOLO } from './rules.js'
+import { DOT, INDEPENDENT_SOLO, ATTACK_PATTERNS, SOLO_BOSS_HP } from './rules.js'
 import { applyDelta } from './character.js'
-import { actorOf, activeScene, integer, requireValue as need, checkActor, living, heal, refreshAll } from './campaign.js'
+import { actorOf, activeScene, integer, nonempty, requireValue as need, checkActor, living, heal, refreshAll } from './campaign.js'
 import { battleCharacters } from './participation.js'
 
 const success = (r) => !['failure', 'critical_failure'].includes(r.tier)
@@ -56,16 +56,24 @@ export function openBattle(s, input) {
   const pcs = Object.values(s.characters).filter((a) => a.type === 'player')
   need(s.mode === 'solo' ? pcs.length === 1 : pcs.length >= 3 && pcs.length <= 4, '单人须建 1 名玩家，多人须建 3–4 名玩家')
   need(pcs.every((a) => a.state.hp > 0 && !a.state.status.includes('重伤')), '有倒下或重伤玩家，先处理伤势')
+  need(pcs.every((a) => a.power?.status !== 'pending'), '有特殊能力待设定审核，须先在场景外完成确认')
   const party = living(s).map((a) => ({ id: a.id, name: a.name, initiative: a.derived.initiative }))
   need(Array.isArray(input.enemies) && input.enemies.length > 0, '请指定敌人')
   const allowed = new Set(['id', 'name', 'template', 'element'])
   for (const e of input.enemies) need(Object.keys(e).every((k) => allowed.has(k)), '试玩版敌人只接收 id/name/template/element，不接受外传 HP 或等级')
   const b = startCombat({ partyN: pcs.length, soloMode: s.mode === 'solo', party, enemies: input.enemies, phases: input.phases ?? 1 })
   b.independentSolo = s.mode === 'solo' && !party.some(a => a.id === 'traveler')
+  const soloModeName = s.mode === 'solo' ? (b.independentSolo ? 'independent' : 'accompanied') : null
+  if (soloModeName) b.soloScaling = { mode: soloModeName, bossHp: SOLO_BOSS_HP[soloModeName] }
   // 独行只缩HP；不能再把伤害同时压低到固定减伤以下。
   if (b.independentSolo) for (const e of b.enemies) {
     e.hp = e.max_hp = Math.max(INDEPENDENT_SOLO.hpFloors[e.threat], Math.floor(e.max_hp * INDEPENDENT_SOLO.hpFactor / 5) * 5)
     if (e.single > 0) e.single = Math.max(INDEPENDENT_SOLO.minimumSingleDamage, e.single)
+  }
+  // 单人档首领 HP 只由“本场战斗名单是否有旅行者”决定（数值定稿 8.2.1）：独行65、同行110。
+  // 开战锁定，之后不因加入/离场/失能重算；这里只做一致性断言，防止规则与实现漂移。
+  if (soloModeName) for (const e of b.enemies) if (e.threat === 3) {
+    need(e.max_hp === SOLO_BOSS_HP[soloModeName], `单人档首领HP与规则不符：${soloModeName} 应为 ${SOLO_BOSS_HP[soloModeName]}，实际 ${e.max_hp}`)
   }
   const ids = new Set()
   for (const e of b.enemies) {
@@ -81,7 +89,7 @@ export function openBattle(s, input) {
   return { battle: b }
 }
 export function playerAction(s, input, rng) {
-  for (const forbidden of ['tier', 'targetHp', 'weaponDamage', 'weaponQuality', 'base', 'bonus', 'round']) need(input[forbidden] === undefined, `不接受调用方传入 ${forbidden}`)
+  for (const forbidden of ['tier', 'targetHp', 'weaponDamage', 'weaponQuality', 'base', 'bonus', 'round', 'damageScale']) need(input[forbidden] === undefined, `不接受调用方传入 ${forbidden}`)
   const actor = requireTurn(s, input.actor)
   need(actor.power?.status !== 'pending', '特殊能力角色尚待设定审核与玩家确认；拒绝行动')
   if (input.action === 'skill' || input.action === 'heal') need(actor.element, '角色没有已确认的元素能力，不能发动元素技或能量治疗')
@@ -92,6 +100,27 @@ export function playerAction(s, input, rng) {
     return ally
   }
   const action = input.action ?? 'attack'
+  const pattern = input.pattern ?? 'single'
+  need(Object.hasOwn(ATTACK_PATTERNS, pattern), '攻击pattern须为single/sweep/area')
+  const patternRule = ATTACK_PATTERNS[pattern]
+  let attackTargets
+  if (['attack', 'skill'].includes(action)) {
+    if (pattern === 'single') {
+      need(input.targets === undefined && input.scopeReason === undefined, '单体攻击使用target；多目标须显式指定pattern及targets/scopeReason')
+      attackTargets = [input.target]
+    } else {
+      need(input.target === undefined, '多目标攻击只传targets，不同时传target')
+      need(Array.isArray(input.targets) && input.targets.length >= 2 && input.targets.length <= patternRule.maxTargets, `${patternRule.label}须选择2–${patternRule.maxTargets}个目标`)
+      need(new Set(input.targets).size === input.targets.length, '多目标id不能重复')
+      nonempty(input.scopeReason, '范围覆盖依据：目标位置、武器/能力与遮挡')
+      need(input.forceReaction === undefined, '强制反应仅限单体元素技，不能复制到多个目标')
+      if (pattern === 'sweep') need(action === 'attack' && ['单手剑', '双手剑', '长枪'].includes(actor.derived.weapon.type), '横扫仅限近战武器普通攻击；弓不能凭动作描述变成多重射击')
+      else need(action === 'skill', '范围元素技须使用skill并有已确认的范围能力依据')
+      need(input.difficulty === undefined || ['困难', '极难'].includes(input.difficulty), '多目标攻击至少为困难；不再因目标数量重复扣处境')
+      attackTargets = input.targets
+    }
+    need(attackTargets.every(id => b.enemies.some(e => e.id === id && e.hp > 0)), '须选择存活敌人 id')
+  } else need(pattern === 'single' && input.targets === undefined && input.scopeReason === undefined, '该动作不支持多目标攻击参数')
   actor.moved = input.move === true
   actor.stance = '攻击'
   const used = (key) => b.used[`${actor.id}:${key}`] === true
@@ -143,9 +172,9 @@ export function playerAction(s, input, rng) {
     need(input.target !== actor.id && allyOf(input.target).state.hp > 0, '须保护另一名队友')
     actor.guard = input.target; mark('guard'); result = { guarded: input.target }
   } else {
-    const target = b.enemies.find((e) => e.id === input.target)
+    const target = b.enemies.find((e) => e.id === (attackTargets?.[0] ?? input.target))
     need(target && target.hp > 0, '须选择存活敌人 id')
-    const rollInput = { ...input }
+    const rollInput = { ...input, difficulty: input.difficulty ?? patternRule.minimumDifficulty ?? '普通' }
     if (actor.assist) { actor.pendingSupport = true; actor.assist = false }
     const roll = checkActor(actor, rollInput, rng.d6)
     if (action === 'interact') {
@@ -169,43 +198,55 @@ export function playerAction(s, input, rng) {
         need(free || actor.state.elemental_energy >= 1, '元素能量不足')
         if (free) mark('freeSkill'); else actor.state.elemental_energy--
       }
-      let attached = target.attached_element
-      if (input.forceReaction) {
-        const available = actor.derived.three === '翠绿之影' || actor.derived.weapon.trait === '元素亲和'
-        need(action === 'skill' && available && !used('forceReaction'), '无视附着需要元素技及相应特效，每战一次')
-        const def = REACTIONS.find((r) => r.name === input.forceReaction && r.pair.includes(element) && !r.pair.includes('*'))
-        need(def, '该元素不能直接触发指定反应'); attached = def.pair.find((e) => e !== element); mark('forceReaction')
-      }
-      const reaction = success(roll) ? findReaction(element, attached) : null
-      if (success(roll) && target.mechanic === '护甲' && (reaction || actor.derived.weapon.type === '双手剑')) target.reduction = 0
-      let bonus = actor.derived.reactionBonus && reaction ? actor.derived.reactionBonus : 0
-      if (actor.derived.three === '战狂' && actor.state.hp < actor.state.max_hp / 2) bonus += 20
-      if (actor.derived.three === '角斗士的终幕礼' && !actor.moved) bonus += 20
-      if (actor.derived.three === '角斗士的终幕礼' && roll.tier === 'critical_success') bonus += 30
-      if (['草', '雷'].includes(element) && target.runtime.quicken) { bonus += 20; if (success(roll)) target.runtime.quicken = false }
-      if (element === '火' && target.runtime.core) { bonus += 20; if (success(roll)) target.runtime.core = false }
-      let damage = actor.derived.damage
-      const out = resolveDamage({ weaponDamage: damage, bonusDamage: bonus, attackerElement: element, attachedElement: attached,
-        targetReduction: target.runtime.expose >= b.tick ? 0 : target.reduction,
-        catalystAffinity: actor.derived.weapon.trait === '元素亲和', firstRound: b.tick === 1, weaponTrait: actor.derived.weapon.trait, tier: roll.tier })
-      if (b.tick === 1 && actor.derived.three === '如雷的盛怒' && b.acted[actor.id] === 1) {
-        out.final = Math.floor(out.final / 2)
-        out.notes.push('如雷的盛怒第二次攻击：最终伤害减半')
-      }
-      target.hp = Math.max(0, target.hp - out.final)
-      if (success(roll)) {
-        target.reduction = Math.max(-30, target.reduction + out.targetReductionDelta)
-        target.attached_element = out.consumesAttached ? null : element && !['风', '岩'].includes(element) ? element : target.attached_element
-        if (out.reaction === '冻结' && target.runtime.lastFrozen !== b.tick) { target.runtime.frozen = true; target.runtime.lastFrozen = b.tick }
-        if (out.reaction === '结晶') actor.crystal = true
-        if (out.reaction === '激化') target.runtime.quicken = true
-        if (out.reaction === '绽放') target.runtime.core = true
-        if (out.reaction === '扩散') for (const e of b.enemies) if (e.id !== target.id && e.hp > 0) e.attached_element = attached
-        if (out.dot) target.effects = [{ type: out.reaction, turns: actor.derived.three === '翠绿之影' ? 3 : 2, damage: 10 }]
-        if (target.runtime.expose) delete target.runtime.expose
+      // 同一次攻击共享一个骰面；附着取动作开始时快照，避免目标顺序制造额外反应。
+      const attachedBefore = new Map(b.enemies.map(e => [e.id, e.attached_element]))
+      const hits = []
+      for (const targetId of attackTargets) {
+        const target = b.enemies.find(e => e.id === targetId)
+        let attached = attachedBefore.get(target.id)
+        if (input.forceReaction) {
+          const available = actor.derived.three === '翠绿之影' || actor.derived.weapon.trait === '元素亲和'
+          need(action === 'skill' && available && !used('forceReaction'), '无视附着需要元素技及相应特效，每战一次')
+          const def = REACTIONS.find((r) => r.name === input.forceReaction && r.pair.includes(element) && !r.pair.includes('*'))
+          need(def, '该元素不能直接触发指定反应'); attached = def.pair.find((e) => e !== element); mark('forceReaction')
+        }
+        const reaction = success(roll) ? findReaction(element, attached) : null
+        if (success(roll) && target.mechanic === '护甲' && (reaction || actor.derived.weapon.type === '双手剑')) target.reduction = 0
+        let bonus = actor.derived.reactionBonus && reaction ? actor.derived.reactionBonus : 0
+        if (actor.derived.three === '战狂' && actor.state.hp < actor.state.max_hp / 2) bonus += 20
+        if (actor.derived.three === '角斗士的终幕礼' && !actor.moved) bonus += 20
+        if (actor.derived.three === '角斗士的终幕礼' && roll.tier === 'critical_success') bonus += 30
+        if (['草', '雷'].includes(element) && target.runtime.quicken) { bonus += 20; if (success(roll)) target.runtime.quicken = false }
+        if (element === '火' && target.runtime.core) { bonus += 20; if (success(roll)) target.runtime.core = false }
+        let damage = actor.derived.damage
+        const out = resolveDamage({ weaponDamage: damage, bonusDamage: bonus, attackerElement: element, attachedElement: attached,
+          targetReduction: target.runtime.expose >= b.tick ? 0 : target.reduction,
+          catalystAffinity: actor.derived.weapon.trait === '元素亲和', firstRound: b.tick === 1, weaponTrait: actor.derived.weapon.trait, tier: roll.tier, damageScale: patternRule.damageScale })
+        if (b.tick === 1 && actor.derived.three === '如雷的盛怒' && b.acted[actor.id] === 1) {
+          out.final = Math.floor(out.final / 2)
+          out.notes.push('如雷的盛怒第二次攻击：最终伤害减半')
+        }
+        target.hp = Math.max(0, target.hp - out.final)
+        if (success(roll)) {
+          target.reduction = Math.max(-30, target.reduction + out.targetReductionDelta)
+          target.attached_element = out.consumesAttached ? null : element && !['风', '岩'].includes(element) ? element : target.attached_element
+          if (out.reaction === '冻结' && target.runtime.lastFrozen !== b.tick) { target.runtime.frozen = true; target.runtime.lastFrozen = b.tick }
+          if (out.reaction === '结晶') actor.crystal = true
+          if (out.reaction === '激化') target.runtime.quicken = true
+          if (out.reaction === '绽放') target.runtime.core = true
+          if (out.reaction === '扩散') {
+            if (pattern === 'single') {
+              for (const e of b.enemies) if (e.id !== target.id && e.hp > 0) e.attached_element = attached
+            } else out.notes.push('范围扩散已逐目标结算：不串连覆盖其他目标附着，也不扩大已声明目标列表')
+          }
+          if (out.dot) target.effects = [{ type: out.reaction, turns: actor.derived.three === '翠绿之影' ? 3 : 2, damage: out.dot.damagePerRound }]
+          if (target.runtime.expose) delete target.runtime.expose
+        }
+        hits.push({ target: target.id, damage: out, hp: target.hp })
       }
       if (action === 'skill' && actor.derived.three === '游医') heal(actor, Math.floor((actor.state.max_hp - actor.state.hp) * 0.2))
-      result = { check: roll, damage: out, target: target.id, hp: target.hp }
+      result = pattern === 'single' ? { check: roll, ...hits[0] }
+        : { check: roll, pattern, scopeReason: input.scopeReason.trim(), hits, damageScale: patternRule.damageScale }
     }
   }
   b.roundEvents.push({ actor: actor.id, action, result })

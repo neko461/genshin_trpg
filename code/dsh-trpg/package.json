@@ -32,7 +32,8 @@
     "dsh:check": "node scripts/check-dsh.mjs",
     "usage:report": "node scripts/usage-report.mjs",
     "context:bench": "node scripts/context-benchmark.mjs",
-    "characters:build": "node scripts/build-characters.mjs"
+    "characters:build": "node scripts/build-characters.mjs",
+    "enemies:build": "node scripts/build-enemies.mjs"
   },
   "dsh": {
     "bundle": {

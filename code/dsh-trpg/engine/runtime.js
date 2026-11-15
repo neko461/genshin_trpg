@@ -7,6 +7,7 @@ import { BUILD_SCHEMES, ATTRIBUTES, RECOVERY, RELATION_TIERS, WEAPONS } from './
 import { listEnemies, ENCOUNTER_LIMITS } from './enemies.js'
 import { ARTIFACT_SETS, listWeapons } from './gear.js'
 import { rollExpression } from './dice.js'
+import { ELEMENTS } from './damage.js'
 import { openScene, closeScene } from './scene.js'
 import { newState, publicState, consistencyWarnings, inferSceneOpenDay, narrateConsistency, normalizeApplyInput, requireSurvivableHeal, requireValue as need, nonempty, integer, actorOf, outsideBattle, activeScene, checkActor, refreshAll, heal, STATIONS } from './campaign.js'
 import { openBattle, playerAction, enemyAction, nextRound, currentTurn } from './battle.js'
@@ -21,6 +22,9 @@ import { stateDelta } from './state-delta.js'
 import { readGuidance, stagedOpening } from './guidance.js'
 import { ruleReference } from './rule-reference.js'
 import { characterProfiles } from './character-profiles.js'
+import { enemyProfiles } from './enemy-profiles.js'
+import { listCombatTemplates } from './enemies.js'
+import { awardHonor, honorWarnings } from './campaign.js'
 
 export const VERSION = 'genshin_trpg_v0.02'
 export const TOOL_NAMES = ['trpg_save', 'trpg_char', 'trpg_roll', 'trpg_check', 'trpg_apply', 'trpg_recover', 'trpg_scene', 'trpg_combat', 'trpg_combat_attack', 'trpg_combat_advance', 'trpg_item', 'trpg_gear', 'trpg_party', 'trpg_relation', 'trpg_state', 'trpg_narrate', 'trpg_recap', 'trpg_lore', 'trpg_rules']
@@ -57,7 +61,7 @@ function addCharacter(s, input) {
   const vision = powerType === 'vision'
   need(input.vision === undefined || input.vision === vision, '神之眼声明与能力来源冲突')
   const element = vision ? input.element : null
-  need(!vision || ['风', '岩', '雷', '草', '水', '火', '冰'].includes(element), '请选择一种神之眼元素')
+  need(!vision || ELEMENTS.includes(element), '请选择一种神之眼元素')
   need(vision || input.element == null, '无神之眼或待审核能力不能直接指定元素')
   need(vision || weapon !== '法器', '无元素能力不能以法器直接发动元素攻击；可改用其他武器或提交特殊能力提案')
   const ability = powerType === 'custom' ? {
@@ -164,13 +168,20 @@ export class Runtime {
         recentEvents: records.slice(-limit).map(({ id, at, command }) => ({ id, at, command })), integrity: journal.verifyRecords(records) }
     }
     if (tool === 'trpg_lore') return searchLore(journal.load(), input)
-    if (tool === 'trpg_combat' && input.op === 'roster') return { enemies: listEnemies(), budget: ENCOUNTER_LIMITS.standard.budget, limits: ENCOUNTER_LIMITS, note: 'budget为通用上限；solo普通遭遇按实际参战人数使用independent或accompanied；单独首领成本4。' }
+    if (tool === 'trpg_combat' && ['search', 'profile'].includes(input.op)) return enemyProfiles(input)
+    if (tool === 'trpg_combat' && input.op === 'roster') return { enemies: listEnemies(), templates: listCombatTemplates(), budget: ENCOUNTER_LIMITS.standard.budget, limits: ENCOUNTER_LIMITS, note: 'enemies为常规及主线首领入口，templates为中性结算模板；资料先search/profile，主线首领须核对章节/在场及mainline交战目标与改编说明，胜利不自动完成危机。旧地区首领/传奇不再提供新开战入口，历史快照保留。budget为通用上限；solo普通遭遇按实际参战人数使用independent或accompanied；单独首领成本4。' }
     if (tool === 'trpg_gear' && input.op === 'catalog') return { weapons: listWeapons(), sets: ARTIFACT_SETS }
     if (tool === 'trpg_item' && input.op === 'list') { const s = journal.load(); return { supplies: s.supplies, inventory: s.inventory } }
     if (tool === 'trpg_char' && input.op === 'list') return { characters: journal.load().characters }
     if (tool === 'trpg_party' && input.op === 'status') { const s = journal.load(); return { traveler: travelerStatus(s), present: presentCharacters(s).map(a => a.id) } }
     if (tool === 'trpg_char' && input.op === 'get') return { actor: actorOf(journal.load(), input.id) }
     if (tool === 'trpg_state' && input.op === 'get') return { state: publicState(journal.load()) }
+    if (tool === 'trpg_state' && input.op === 'honors') {
+      const s = journal.load()
+      need(input.subject === undefined || input.subject === 'traveler' || s.characters[input.subject]?.type === 'player', '称号主体须为traveler或已有玩家角色id')
+      return { revision: s.revision, honors: (s.world.honors ?? []).filter(h => input.subject === undefined || h.subject === input.subject),
+        note: '公开声望按已记录事迹与传播渠道承接，不代表人人认得本人；旧档无记录时返回空，不自动补写。' }
+    }
     // 当前有效事实清单只读，不写入 Journal；1-based 序号仅用于紧接着的修正请求。
     if (tool === 'trpg_state' && input.op === 'facts') {
       const state = journal.load()
@@ -190,6 +201,7 @@ export class Runtime {
     // trpg_apply 先归一 HP 写法，使「damage:12」与「hp:-12」共用同一指纹，重试不会二次扣血。
     // 归一结果同时用于后续逻辑，保证记账与指纹看到的是同一份参数。
     if (tool === 'trpg_apply') input = normalizeApplyInput(input)
+    if (tool === 'trpg_state' && input.op === 'awardHonor') need(expectedRevision !== undefined, '授予称号前先facts核对证据并传顶层expectedRevision')
     const command = input
     let before
     const committed = journal.commit(tool, command, (old) => {
@@ -229,11 +241,17 @@ export class Runtime {
           outsideBattle(s)
           need(!s.scene || s.scene.closed, '特殊能力须在场景外审核，不能临时改卡解围')
           const actor = actorOf(s, input.id)
-          need(actor.power?.status === 'pending', '没有待审核的特殊能力')
+          const pending = actor.power?.status === 'pending'
+          const elemental = input.mechanic === 'elemental'
+          const upgrade = elemental && actor.power?.status === 'approved' && actor.power.mechanic === 'narrative' && actor.element == null
+          need(actor.type === 'player' && actor.power?.type === 'custom' && (pending || upgrade), '没有可审核的自定义能力，或已确认战斗元素')
           need(input.playerConfirmed === true, '须先向玩家展示裁定并取得确认')
-          // Only an existing attribute/tag check is supported here; never execute prose as code or invent bonuses.
-          need(input.mechanic === 'narrative', '本版特殊能力仅支持叙事与既有属性检定；新增数值机制须先实现规则')
-          actor.power = { ...actor.power, status: 'approved', mechanic: 'narrative', ruling: nonempty(input.reason, '设定审核与适用范围') }
+          need(elemental || input.mechanic === 'narrative', '特殊能力机制须为 narrative 或 elemental')
+          need(elemental ? ELEMENTS.includes(input.element) : input.element == null, elemental ? '请选择一种有效的自定义战斗元素' : '仅叙事能力不能指定战斗元素')
+          const ruling = nonempty(input.reason, '设定审核与适用范围')
+          actor.power = { ...actor.power, status: 'approved', mechanic: input.mechanic,
+            ...(elemental && { element: input.element }), ...(upgrade && { previousRuling: actor.power.ruling }), ruling }
+          if (elemental) actor.element = input.element
           result = { actor }
         }
         else if (input.op === 'grow') {
@@ -617,6 +635,8 @@ export class Runtime {
       const from = s.world.anchors.find((a) => a.id === input.from), to = s.world.anchors.find((a) => a.id === input.to)
       need(from && to && from.location === s.world.location && from.station === s.timeline.index && to.station === s.timeline.index, '须从当前安全地标到同站已知地标')
       s.world.location = to.location
+    } else if (input.op === 'awardHonor') {
+      return awardHonor(s, input)
     } else if (input.op === 'nextStation') {
       need(!s.scene || s.scene.closed, '先结束当前场景')
       need(s.timeline.index < STATIONS.length, '已到最终站')
@@ -628,8 +648,10 @@ export class Runtime {
         + '主线只能实际完成，不能放弃或延期绕过；先用 trpg_state threads 展示待处理清单与后果，再按实际结果 closeThread。')
       need(!gate.undecided.length, `换站前还有支线未处置：${gate.undecided.map(t => t.id).join('、')}。`
         + '先用 trpg_state threads 把清单和后果展示给玩家，让他选择完成（closeThread resolved）、放弃（closeThread abandoned）或延期（deferThread），再换站。')
+      const warnings = honorWarnings(s)
       s.timeline.index++; s.timeline.name = STATIONS[s.timeline.index - 1]; s.world.location = s.timeline.name; s.world.safe = true
-    } else throw new Error('未知世界状态操作：input 必须指定 op（get/set/startAtStation/addThread/threads/classifyThread/closeThread/deferThread/addFact/facts/correctFact/retractFact/retractFacts/anchor/teleport/nextStation）；例如 {op:"addThread",id:"线索编号",text:"线索内容",kind:"支线"}')
+      return { world: s.world, timeline: s.timeline, warnings, honors: s.world.honors ?? [] }
+    } else throw new Error('未知世界状态操作：input 必须指定 op（get/set/startAtStation/addThread/threads/classifyThread/closeThread/deferThread/addFact/facts/correctFact/retractFact/retractFacts/anchor/teleport/honors/awardHonor/nextStation）；例如 {op:"addThread",id:"线索编号",text:"线索内容",kind:"支线"}')
     // 单条线索操作把该线索一并返回，便于 GM 直接展示前后状态。
     const touched = (input.op === 'closeThread' || input.op === 'deferThread' || input.op === 'classifyThread')
       ? s.world.threads.find(x => x.id === input.id) : null

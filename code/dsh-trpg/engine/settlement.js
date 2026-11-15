@@ -6,6 +6,7 @@ export function publicSettlement(result, input, state) {
     const b = c.breakdown
     parts.push(`${c.dice.join(' + ')}；${input.attribute ?? '灵巧'} ${signed(b.attribute)}，标签 ${signed(b.tag)}，装备 ${signed(b.gear)}，协助/处境 ${signed(b.circumstance)}，难度 ${signed(b.difficulty)}${b.capped ? '（总修正封顶+5）' : ''}＝${c.total}，${c.tierLabel}。`)
     if (result.damage) parts.push(`造成${result.damage.final}伤害；${result.target}剩余HP ${result.hp}。`)
+    for (const hit of result.hits ?? []) parts.push(`${hit.target}：造成${hit.damage.final}伤害${hit.damage.reaction ? `，${hit.damage.reaction}` : ''}；剩余HP ${hit.hp}。`)
     if (result.outcome) parts.push(`战斗结果：${result.outcome}。`)
     if (result.battleOver !== undefined && state.characters[input.actor]) {
       const a = state.characters[input.actor]

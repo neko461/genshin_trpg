@@ -18,7 +18,7 @@ test('按主题查询与完整规则一致，不创建存档；未知主题拒�
   const read = input => runtime.execute({ tool: 'trpg_rules', mode: 'solo', slot: 'test', input })
   const all = read({})
   assert.deepEqual(read({ scope: 'all' }), all)
-  for (const [scope, keys] of Object.entries({ creation: ['schemes'], checks: ['caps', 'difficulty'], combat: ['enemies', 'independentSolo', 'maxPositiveReductionRatio'], equipment: ['artifactSets', 'weapons'], recovery: ['recovery'] })) {
+  for (const [scope, keys] of Object.entries({ creation: ['schemes'], checks: ['caps', 'difficulty'], combat: ['enemies', 'independentSolo', 'soloBossHp', 'aoeFrequency', 'maxPositiveReductionRatio', 'attackPatterns'], equipment: ['artifactSets', 'weapons'], recovery: ['recovery'] })) {
     assert.deepEqual(read({ scope }), Object.fromEntries(['version', ...keys].map(key => [key, all[key]])))
   }
   assert.throws(() => read({ scope: 'missing' }), /scope/)

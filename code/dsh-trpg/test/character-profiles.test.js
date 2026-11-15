@@ -9,7 +9,10 @@ import { characterProfiles } from '../engine/character-profiles.js'
 test('八地区JSON逐字保留全部人物/上下文，发布副本与源一致，索引不含正文', () => {
   const base = new URL('../data/characters/', import.meta.url)
   const index = JSON.parse(fs.readFileSync(new URL('index.json', base)))
-  assert.equal(index.length, 192)
+  assert.equal(index.length, 140)
+  const migrated = JSON.parse(fs.readFileSync(new URL('../../../world_setting/historical-and-quest-npcs.json', import.meta.url))).entries
+  assert.equal(migrated.length, 61)
+  assert.ok(migrated.every(e => !index.some(c => c.id === e.originalId)))
   assert.equal(new Set(index.map(entry => entry.id)).size, index.length)
   assert.ok(index.every(entry => !Object.hasOwn(entry, 'text')))
   for (const file of new Set(index.map(entry => entry.file))) {

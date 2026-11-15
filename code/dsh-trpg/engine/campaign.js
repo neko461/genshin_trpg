@@ -29,10 +29,43 @@ export function newState(mode, slot, input) {
   return {
     version: '0.0.1', schema_version: '0.01', mode, slot, title: nonempty(input.title ?? (stationIndex === 0 ? '蒙德的第一份委托' : `${station}的第一段旅程`), '战役名', 80), revision: 0,
     settings: { spoiler_max: '剧情', lethality: 'non_lethal' }, timeline: { index: stationIndex + 1, name: station },
-    world: { location, safe: true, day: 1, flags: {}, threads: [], known_facts: [], anchors: [], statueDay: 0, startStationChosen: input.startStation !== undefined },
+    world: { location, safe: true, day: 1, flags: {}, threads: [], known_facts: [], honors: [], anchors: [], statueDay: 0, startStationChosen: input.startStation !== undefined },
     characters: {}, inventory: {}, supplies: 3, sources: [], scene: null, sceneSerial: 0, battle: null, battleSerial: 0,
     support: null, relations: {}, notes: stationIndex === 0 ? [] : [`玩家选择从${station}开场；更早站点未经历、未完成，不自动视为已解决。`], party: { traveler: { met: false, joined: false, present: false } },
   }
+}
+/** 只记录已公开的认可；不创建旅行者卡、不改变结识/同行或任何战斗数值。 */
+export function awardHonor(s, input) {
+  requireValue(Object.keys(input).every(k => ['op', 'subject', 'station', 'title', 'issuer', 'recognition', 'deed', 'channels', 'evidence'].includes(k)), 'awardHonor仅接收subject/station/title/issuer/recognition/deed/channels/evidence')
+  const subject = input.subject ?? 'traveler'
+  requireValue(subject === 'traveler' || s.characters[subject]?.type === 'player', '称号主体须为traveler或已有玩家角色id')
+  const station = input.station ?? s.timeline.name
+  const index = STATIONS.indexOf(station)
+  requireValue(index >= 0 && index < s.timeline.index && station !== '回蒙德·风花节', '称号须属于当前或已到达的国家；风花节不是新国家，不另发通关称号')
+  requireValue(!(s.world.honors ?? []).some(h => h.subject === subject && h.station === station), '该角色在此国家已有称号记录，不能重复授予')
+  const title = nonempty(input.title, '称号', 60)
+  const issuer = nonempty(input.issuer, '授予者或实际传播群体', 120)
+  requireValue(['official', 'public'].includes(input.recognition), 'recognition须为official正式授予或public民间称呼')
+  const deed = nonempty(input.deed, '实际事迹与贡献')
+  requireValue(Array.isArray(input.channels) && input.channels.length >= 1 && input.channels.length <= 4, '须记录1–4条已成立的公开传播渠道')
+  const channels = input.channels.map(c => nonempty(c, '传播渠道', 120))
+  requireValue(Array.isArray(input.evidence) && input.evidence.length >= 1 && input.evidence.length <= 5, '须引用1–5条已登记的公开事实evidence:[{factIndex,expectedText}]')
+  const evidence = input.evidence.map(e => {
+    requireValue(e && typeof e === 'object' && !Array.isArray(e) && Object.keys(e).every(k => ['factIndex', 'expectedText'].includes(k)), '称号证据仅接收factIndex/expectedText')
+    integer(e.factIndex, 1, s.world.known_facts.length, '称号证据事实编号')
+    const text = s.world.known_facts[e.factIndex - 1]
+    requireValue(typeof e.expectedText === 'string' && e.expectedText === text, '称号证据已变化；先facts刷新并原样传回expectedText')
+    return { factIndex: e.factIndex, text }
+  })
+  const honor = { subject, station, title, issuer, recognition: input.recognition, deed, channels, evidence, day: s.world.day }
+  s.world.honors ??= []
+  s.world.honors.push(honor)
+  return { honor, note: '只记录上述公开贡献；称号不增加属性/好感、不使所有陌生人认识本人，也不泄露旅行者私密身份。' }
+}
+export function honorWarnings(s, station = s.timeline.name) {
+  if (station === '回蒙德·风花节' || (s.world.honors ?? []).some(h => h.subject === 'traveler' && h.station === station)) return []
+  return [{ kind: 'chapter_honor_missing', station,
+    text: `${station}结章尚未记录旅行者的公开称号/认可。按实际事迹安排授予或民间传播，用facts核对证据后awardHonor登记，并分别承认自机贡献。未解决的危机不能为了发称号而宣布完成；旧档不自动补发、不重演剧情。` }]
 }
 export function checkActor(actor, input, d6Source, help = 0) {
   requireValue(actor.power?.status !== 'pending', '特殊能力角色尚待设定审核与玩家确认；拒绝判定')
@@ -161,6 +194,7 @@ export function narrateConsistency(s, text) {
         + (open.length ? `本站仍有未收束事项：${open.map(t => t.id).join('、')}。` : '')
         + '若关键阶段未完成，应改写为阶段性进展，不宣布整章结束；确实完成才用 nextStation。',
     })
+    warnings.push(...honorWarnings(s))
   }
   return warnings.length ? { warnings } : {}
 }

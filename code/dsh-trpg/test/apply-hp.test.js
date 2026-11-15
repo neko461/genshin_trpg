@@ -98,3 +98,18 @@ test('战斗中不得用 apply 绕过攻击流程扣血', t => {
   assert.throws(() => f.call('trpg_apply', { actor: 'pc', damage: 30, reason: '想跳过回合' }), /战斗中/)
   assert.deepEqual(f.read(), before)
 })
+
+
+test('重伤医治渠道要求treatment且核对HP：零HP不能解除，回血不自动解除', t => {
+  const f = fixture(t)
+  f.call('trpg_apply', {actor:'pc', damage:f.maxHp, reason:'测试重伤'})
+  assert.throws(() => f.call('trpg_apply', {actor:'pc', removeStatus:['重伤'], reason:'无医治依据'}), /医治依据/)
+  f.call('trpg_apply', {actor:'pc', removeStatus:['重伤'], treatment:'医师完成处置', reason:'测试零HP边界'})
+  assert.ok(f.read().characters.pc.state.status.includes('重伤'))
+  f.call('trpg_apply', {actor:'pc', heal:12, reason:'完成治疗，恢复12HP'})
+  assert.ok(f.read().characters.pc.state.status.includes('重伤'))
+  const out = f.call('trpg_apply', {actor:'pc', removeStatus:['重伤'], treatment:'医师完成清创固定，留观后确认可活动', reason:'落实完成的医治'})
+  assert.ok(out.after.hp > 0)
+  assert.ok(!out.after.status.includes('重伤'))
+  assert.deepEqual(f.read().characters.pc.state.status, out.after.status)
+})

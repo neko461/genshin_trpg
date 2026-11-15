@@ -1,3 +1,8 @@
 # Preserve the exact bytes recorded by the release SHA-256 manifest.
 /releases/genshin_trpg_v0.02/** -text
 *.zip binary
+
+# Keep generated mirrors byte-identical to the text stored in the character JSON.
+/character_setting/characters/*.md -text
+/docs/rules/mainline-rules.md text eol=lf
+/code/dsh-trpg/prompt/mainline-rules.md text eol=lf

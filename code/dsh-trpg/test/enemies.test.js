@@ -6,27 +6,27 @@ import { startCombat, scaleEnemy, advanceRound } from '../engine/combat.js'
 import { resolveTier } from '../engine/dice.js'
 import { resolveDamage } from '../engine/damage.js'
 
-test('运行名录：24 个模板与文档逐条对应，不重启历史首领', () => {
+test('运行名录：20 个具名入口与文档逐条对应，旧首领不再新开战', () => {
   const docs = readFileSync(new URL('../../../light_rule/enemy_setting.md', import.meta.url), 'utf8')
-  assert.equal(listEnemies().length, 24)
+  assert.equal(listEnemies().length, 20)
   for (const e of Object.values(ENEMY_ROSTER)) assert.ok(docs.includes(`| ${e.name} |`), e.name)
-  for (const name of ['女士', '正机之神', '博士·多托雷']) assert.throws(() => resolveEnemy({ name }))
+  for (const name of ['急冻树', '无相之雷', '古岩龙蜥', '魔偶剑鬼', '翠翎恐蕈', '铁甲熔火帝皇', '金焰绒翼龙暴君', '重拳出击鸭', '图帕尧的协辅', '望乡的孤狼', '西格德', '历经百战的执灯人', '正机之神']) assert.throws(() => resolveEnemy({ name }))
 })
 
 test('按名称开战：等级与元素来自运行名录，未知名称须明确自定义等级', () => {
-  const state = startCombat({ partyN: 1, soloMode: true, enemies: [{ name: '急冻树' }] })
+  const state = startCombat({ partyN: 1, soloMode: true, enemies: [{ name: '风魔龙' }] })
   assert.equal(state.enemies[0].threat, 3)
-  assert.equal(state.enemies[0].element, '冰')
+  assert.equal(state.enemies[0].element, '风')
   assert.equal(state.enemies[0].hp, 110)
   assert.throws(() => startCombat({ enemies: [{ name: '拼错的敌名' }] }))
-  assert.throws(() => resolveEnemy({ template: '急冻树', threat: 1 }))
+  assert.throws(() => resolveEnemy({ template: '风魔龙', threat: 1 }))
   assert.equal(resolveEnemy({ name: '自定义守卫', threat: 1 }).threat, 1)
   assert.throws(() => resolveEnemy({ name: '自定义守卫', threat: '1' }))
   assert.throws(() => resolveEnemy({ template: '史莱姆', element: '月' }))
 })
 
-test('旧名归并：执灯人挑战只对应一个西格德，药剂师共用模板', () => {
-  assert.equal(resolveEnemy({ name: '历经百战的执灯人' }).template, '西格德')
+test('别名定位同一主线首领，常规药剂师仍共用模板', () => {
+  assert.equal(resolveEnemy({ name: '三月博士' }).template, '「博士」多托雷')
   assert.equal(resolveEnemy({ name: '盗宝团·火之药剂师' }).template, '盗宝团药剂师')
 })
 

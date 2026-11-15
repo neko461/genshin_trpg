@@ -94,6 +94,8 @@ export function resolveDamage(input) {
   const weapon = reqNum(input.weaponDamage, 'weaponDamage')
   const bonusDamage = input.bonusDamage ?? 0
   const targetReduction = input.targetReduction ?? 0
+  const damageScale = input.damageScale ?? 1
+  if (!Number.isFinite(damageScale) || damageScale <= 0 || damageScale > 1) throw new Error('damageScale 须大于0且不超过1')
   const notes = []
   const statuses = []
 
@@ -167,7 +169,11 @@ export function resolveDamage(input) {
   // ---- 4. 结算 ----
   // 减伤是「先加上攻击带来的减伤变化 delta，再与基础减伤相抵」。
   // delta 为负（破防 −15 / 超导 −10）时，目标实际减伤下降。
-  const subtotal = weapon + tierBonus + reactionBonus + traitBonus + bonusDamage
+  const subtotal = Math.floor((weapon + tierBonus + reactionBonus + traitBonus + bonusDamage) * damageScale)
+  if (damageScale !== 1) {
+    notes.push(`多目标攻击：减伤前总伤害×${damageScale}，向下取整`)
+    if (dot) dot.damagePerRound = Math.floor(dot.damagePerRound * damageScale)
+  }
   const requestedReduction = Math.max(-30, targetReduction + targetReductionDelta)
   // 双方对称：固定减伤不能把有伤害的命中永久归零；负减伤照常增伤。
   const reduction = Math.min(requestedReduction, Math.floor(Math.max(0, subtotal) * MAX_POSITIVE_REDUCTION_RATIO))

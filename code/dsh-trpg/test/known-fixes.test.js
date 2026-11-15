@@ -19,7 +19,7 @@ function fixture(t, d6Source = () => 4) {
   call('trpg_save', { op: 'new' })
   call('trpg_char', { op: 'create', id: 'pc', name: '顾行探针', attributes: { 体魄: 2, 灵巧: 1, 心智: 0, 感知: 1, 交涉: 0, 意志: -1 }, powerType: 'mundane' })
   const open = () => call('trpg_scene', { op: 'open', goal: '保护货物并撤离', location: '石桥' })
-  const battle = (template = '盗宝团斥候') => { open(); return call('trpg_combat', { op: 'start', enemies: [{ id: 'e', template }] }) }
+  const battle = (template = '盗宝团斥候') => { open(); return call('trpg_combat', { op: 'start', enemies: [{ id: 'e', ...(typeof template === 'string' ? { template } : template) }] }) }
   return { root, runtime, call, read, open, battle }
 }
 const transfer = { op: 'transfer', item: 'p', quantity: 1, recipient: '采石场持撬棍者', reason: '已同意以药剂换借车', sourceId: 'cart_trade' }
@@ -81,7 +81,7 @@ test('减伤上限双方对称，负减伤仍增伤，未命中不触发最低�
 
 test('新独行首领保留65HP但不再把伤害折扣成10，同伴参战不作独行缩放', t => {
   const f = fixture(t)
-  f.battle('急冻树')
+  f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' })
   assert.deepEqual([f.read().battle.enemies[0].max_hp, f.read().battle.enemies[0].aoe, f.read().battle.enemies[0].single], [65, 18, 20])
 })
 

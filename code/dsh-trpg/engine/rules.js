@@ -111,6 +111,13 @@ export function damageReductionFor(physiqueMod) {
 /** 单个标签的修正范围。 */
 export const TAG_MODIFIER_RANGE = Object.freeze({ min: -1, max: 1 })
 
+/** 多目标攻击：GM确认覆盖事实，数值与目标上限由引擎固定。 */
+export const ATTACK_PATTERNS = Object.freeze({
+  single: Object.freeze({ label: '单体', maxTargets: 1, damageScale: 1 }),
+  sweep: Object.freeze({ label: '横扫', maxTargets: 2, damageScale: 0.6, minimumDifficulty: '困难' }),
+  area: Object.freeze({ label: '范围元素技', maxTargets: 3, damageScale: 0.6, minimumDifficulty: '困难' }),
+})
+
 /* ------------------------------------------------------------------ *
  * 三、武器（数值定稿v1.0 §5）
  * ------------------------------------------------------------------ */
@@ -247,10 +254,20 @@ export const ENEMY_BASE = Object.freeze({
   3: Object.freeze({ label: '首领', hpBase: 70, attacksPerRound: 2, aoeBase: 24, singleBase: 26, hitMod: 2 }),
 })
 
-/** 单人档首领最终值，直接使用，不再乘人数系数（2026-10-15 修订）。 */
+/** 单人档首领基础最终值（旅行者实际参战时直接使用，不再乘人数系数；2026-10-15 修订）。 */
 export const ENEMY_BASE_SOLO = Object.freeze({
   3: Object.freeze({ label: '首领', hpBase: 110, attacksPerRound: 2, aoeBase: 18, singleBase: 20, hitMod: 2 }),
 })
+
+/**
+ * 单人档首领 HP 的权威判定表（2026-10-31 统一口径）。
+ *
+ * 唯一判定依据是**本场战斗名单里是否有旅行者**，不按首领是否具名或模板类型区分：
+ * - 独行（旅行者不在本场战斗名单）：65 HP，群攻 18，单体 20；
+ * - 同行（旅行者实际参战）：110 HP，群攻 18，单体 20。
+ * 开战锁定，中途加入/离场/失能不重算；详见数值定稿 8.2.1。
+ */
+export const SOLO_BOSS_HP = Object.freeze({ independent: 65, accompanied: 110 })
 
 /** 正减伤最多吸收本次减伤前伤害的80%；负减伤不受此上限影响。 */
 export const MAX_POSITIVE_REDUCTION_RATIO = 0.8
@@ -310,22 +327,22 @@ export const SCENE_CHECKS_PER_SCENE = Object.freeze({ min: 1, max: 3 })
  * ------------------------------------------------------------------ */
 
 /** 剧透四级，按从松到严排序。 */
-export const SPOILER_LEVELS = Object.freeze(['公开', '剧情', '隐藏', '禁止'])
+export const SPOILER_LEVELS = Object.freeze(['公开', '剧情', '隐藏', '机密', '绝密'])
 
 /**
  * 给定请求级别，返回**允许返回**的最高剧透等级。
  *
- * 「禁止」级**任何情况下都不返回**，因此永远不在允许集合中。
+ * 机密/绝密须有剧情来源，不能单凭请求级别解锁；旧禁止标签兼容为绝密。
  *
  * @param {'公开'|'剧情'|'隐藏'} requestLevel - 请求级别。
  * @returns {Set<string>} 允许返回的等级集合。
  */
 export function allowedSpoilerLevels(requestLevel) {
-  if (!SPOILER_LEVELS.includes(requestLevel) || requestLevel === '禁止') {
+  if (!SPOILER_LEVELS.includes(requestLevel) || ['机密', '绝密', '禁止'].includes(requestLevel)) {
     throw new Error(`allowedSpoilerLevels: 请求级别必须是 公开 / 剧情 / 隐藏，收到 ${requestLevel}`)
   }
   const maxIndex = SPOILER_LEVELS.indexOf(requestLevel)
-  // 排除「禁止」（index 3），它永不返回。
+  // 通用等级请求不替代主线、高位讲述或遗迹碎片的来源核验。
   return new Set(SPOILER_LEVELS.slice(0, maxIndex + 1).filter((l) => l !== '禁止'))
 }
 
