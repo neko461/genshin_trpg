@@ -2,9 +2,11 @@ import { BUILD_SCHEMES, RECOVERY, INDEPENDENT_SOLO, MAX_POSITIVE_REDUCTION_RATIO
 import { CAPS, DIFFICULTY } from './dice.js'
 import { listEnemies } from './enemies.js'
 import { ARTIFACT_SETS, listWeapons } from './gear.js'
+import { releaseInfo } from './version.js'
 
 // Only materialize the selected topic. The legacy all shape is preserved.
 export function ruleReference(scope = 'all', version) {
+  if (scope === 'version') return { version, release: releaseInfo() }
   const topics = {
     creation: () => ({ schemes: BUILD_SCHEMES }),
     checks: () => ({ caps: CAPS, difficulty: DIFFICULTY }),

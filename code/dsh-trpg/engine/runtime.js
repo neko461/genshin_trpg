@@ -26,7 +26,8 @@ import { enemyProfiles } from './enemy-profiles.js'
 import { listCombatTemplates } from './enemies.js'
 import { awardHonor, honorWarnings } from './campaign.js'
 
-export const VERSION = 'genshin_trpg_v0.02'
+import { VERSION, releaseInfo, saveCompatibility } from './version.js'
+export { VERSION } from './version.js'
 export const TOOL_NAMES = ['trpg_save', 'trpg_char', 'trpg_roll', 'trpg_check', 'trpg_apply', 'trpg_recover', 'trpg_scene', 'trpg_combat', 'trpg_combat_attack', 'trpg_combat_advance', 'trpg_item', 'trpg_gear', 'trpg_party', 'trpg_relation', 'trpg_state', 'trpg_narrate', 'trpg_recap', 'trpg_lore', 'trpg_rules']
 
 function object(x) { need(x && typeof x === 'object' && !Array.isArray(x), 'input 必须是对象'); return x }
@@ -83,6 +84,7 @@ function addCharacter(s, input) {
 export class Runtime {
   #journals = new Map()
   constructor({ root, d6Source, random, journalCacheSize = 8, journalCacheBytes = 16 * 1024 * 1024 } = {}) {
+    releaseInfo()
     this.root = path.resolve(root ?? process.cwd())
     this.rng = { d6: d6Source, random: random ?? (() => randomInt(0, 0x100000000) / 0x100000000) }
     this.journalCacheSize = integer(journalCacheSize, 0, 64, '存档缓存数量')
@@ -119,6 +121,7 @@ export class Runtime {
     }
     if (tool === 'trpg_combat_attack') need((input.op === undefined || input.op === 'act') && !['enemy', 'advance', 'start'].includes(input.action), '攻击便捷工具仅执行我方动作；敌方回合请用trpg_combat input:{op:"enemy"}，推进用trpg_combat_advance')
     const journal = this.journal(mode, slot)
+    if (tool === 'trpg_save' && input.op === 'version') return { release: releaseInfo() }
     if (tool === 'trpg_char' && ['search', 'profile'].includes(input.op)) {
       const station = input.station ?? (fs.existsSync(journal.file) ? journal.load().timeline.index : 1)
       need(Number.isInteger(station) && station >= 1 && station <= STATIONS.length, '角色资料station须为1–9')
@@ -143,8 +146,8 @@ export class Runtime {
       const station = input.startStation ?? '蒙德'
       need(STATIONS.includes(station), `开场站点无效；可选：${STATIONS.join('、')}`)
       need(input.profile === undefined || ['full', 'staged'].includes(input.profile), 'profile须为full或staged')
-      if (input.profile === 'staged') return { opening: openingFor(station), startStation: station, creation: CREATION_GUIDE, ...stagedOpening(station, slot) }
-      return { opening: openingFor(station), startStation: station, creation: CREATION_GUIDE,
+      if (input.profile === 'staged') return { release: releaseInfo(), opening: openingFor(station), startStation: station, creation: CREATION_GUIDE, ...stagedOpening(station, slot) }
+      return { release: releaseInfo(), opening: openingFor(station), startStation: station, creation: CREATION_GUIDE,
         gmInstructions: fs.readFileSync(new URL('../prompt/gm-system.md', import.meta.url), 'utf8'),
         gmMainline: fs.readFileSync(new URL('../prompt/mainline-rules.md', import.meta.url), 'utf8') }
     }
@@ -160,11 +163,13 @@ export class Runtime {
     if (tool === 'trpg_save' && input.op === 'verify') return journal.verify()
     if ((tool === 'trpg_save' && ['status', 'load', 'export'].includes(input.op)) || tool === 'trpg_recap') {
       const records = journal.records()
+      need(records.length, '槽位尚未创建，请先新建战役')
       const state = structuredClone(records.at(-1).after)
+      const compatibility = saveCompatibility(state)
       const limit = integer(input.limit ?? 20, 1, 100, '摘要条数')
       const openScene = state.scene && !state.scene.closed ? state.scene : null
       const sceneOpenDay = openScene ? (Number.isInteger(openScene.openDay) ? openScene.openDay : inferSceneOpenDay(records, openScene.id)) : null
-      return { state: publicState(state), sceneOpenDay, warnings: consistencyWarnings(state, sceneOpenDay),
+      return { release: releaseInfo(), compatibility, state: publicState(state), sceneOpenDay, warnings: consistencyWarnings(state, sceneOpenDay),
         recentEvents: records.slice(-limit).map(({ id, at, command }) => ({ id, at, command })), integrity: journal.verifyRecords(records) }
     }
     if (tool === 'trpg_lore') return searchLore(journal.load(), input)

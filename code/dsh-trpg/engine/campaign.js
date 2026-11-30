@@ -5,6 +5,7 @@ import { ATTRIBUTES } from './rules.js'
 import { check, DIFFICULTY } from './dice.js'
 import { tagModifier } from './character.js'
 import { sceneCharacters, battleCharacters, travelerStatus } from './participation.js'
+import { PACKAGE_VERSION, RULES_VERSION, SAVE_SCHEMA_VERSION, saveCompatibility } from './version.js'
 
 export const STATIONS = ['蒙德', '璃月', '稻妻', '须弥', '枫丹', '纳塔', '回蒙德·风花节', '挪德卡莱', '至冬']
 export function requireValue(ok, text) { if (!ok) throw new Error(text) }
@@ -27,7 +28,7 @@ export function newState(mode, slot, input) {
     ? (stationIndex === 0 ? '蒙德城·冒险家协会' : station)
     : nonempty(input.startLocation, '开局地点', 120)
   return {
-    version: '0.0.1', schema_version: '0.01', mode, slot, title: nonempty(input.title ?? (stationIndex === 0 ? '蒙德的第一份委托' : `${station}的第一段旅程`), '战役名', 80), revision: 0,
+    version: PACKAGE_VERSION, rules_version: RULES_VERSION, schema_version: SAVE_SCHEMA_VERSION, mode, slot, title: nonempty(input.title ?? (stationIndex === 0 ? '蒙德的第一份委托' : `${station}的第一段旅程`), '战役名', 80), revision: 0,
     settings: { spoiler_max: '剧情', lethality: 'non_lethal' }, timeline: { index: stationIndex + 1, name: station },
     world: { location, safe: true, day: 1, flags: {}, threads: [], known_facts: [], honors: [], anchors: [], statueDay: 0, startStationChosen: input.startStation !== undefined },
     characters: {}, inventory: {}, supplies: 3, sources: [], scene: null, sceneSerial: 0, battle: null, battleSerial: 0,
@@ -80,8 +81,9 @@ export function checkActor(actor, input, d6Source, help = 0) {
   return check({ attribute: actor.attributes[attr], tag: input.tag ? tagModifier(actor, input.tag) : 0, gear: 0, circumstance: support + integer(help, 0, 2, '协助'), difficulty: DIFFICULTY[difficulty] }, d6Source)
 }
 export function publicState(s) {
+  saveCompatibility(s)
   // 运行状态不装 GM 秘密；事件输入/快照不透传到玩家界面。
-  return { version: s.version, mode: s.mode, slot: s.slot, title: s.title, revision: s.revision, timeline: s.timeline, world: s.world,
+  return { version: s.version, ...(s.schema_version !== undefined && { schema_version: s.schema_version }), ...(s.rules_version !== undefined && { rules_version: s.rules_version }), mode: s.mode, slot: s.slot, title: s.title, revision: s.revision, timeline: s.timeline, world: s.world,
     characters: s.characters, inventory: s.inventory, supplies: s.supplies, scene: s.scene, battle: s.battle, support: s.support,
     relations: s.relations, party: s.party ?? { traveler: { ...travelerStatus(s) } }, notes: s.notes.slice(-30) }
 }

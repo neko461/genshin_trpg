@@ -1,6 +1,11 @@
 {
   "name": "genshin_trpg",
-  "version": "0.0.2",
+  "version": "0.0.3",
+  "trpg": {
+    "productVersion": "0.02",
+    "rulesVersion": "0.02",
+    "saveSchemaVersion": "0.01"
+  },
   "description": "genshin_trpg_v0.02：本地跑团与 DSH AI GM 工具，共用持久化规则运行时",
   "keywords": [
     "dsh",
@@ -21,12 +26,15 @@
     "scripts",
     "bin",
     "prompt",
+    "RELEASE.json",
     "cordis.patch.yml",
     "README.md",
     "DESIGN.md"
   ],
   "scripts": {
     "test": "node scripts/test.mjs",
+    "release:build": "node scripts/release.mjs",
+    "prepublishOnly": "node scripts/check-release.mjs",
     "start": "node server/index.js",
     "doctor": "node scripts/doctor.mjs",
     "dsh:check": "node scripts/check-dsh.mjs",

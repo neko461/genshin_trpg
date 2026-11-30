@@ -1,35 +1,73 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+
+// Both channels come from one committed snapshot. Never package saves or a dirty tree.
 const root = fileURLToPath(new URL('../../..', import.meta.url))
-const out = path.join(root, 'releases', 'genshin_trpg_v0.02')
-if (fs.existsSync(out)) throw new Error('版本目录已存在，不会覆盖；请先核对已有交付')
-fs.mkdirSync(out, { recursive: true })
-const manifest = []
-function copyFile(relative) {
-  const source = path.join(root, relative)
-  if (fs.lstatSync(source).isSymbolicLink()) throw new Error(`不能打包符号链接 ${relative}`)
-  const destination = path.join(out, relative)
+const git = args => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, ...args], { cwd: root, maxBuffer: 32 * 1024 * 1024 })
+const selected = ['code/dsh-trpg', 'center_setting', 'character_setting', 'world_setting', 'light_rule', 'docs', 'README.md', 'launch-first-test.cmd', 'launch-trpg.cmd']
+git(['diff', '--exit-code', 'HEAD', '--', ...selected])
+const untracked = git(['ls-files', '--others', '--exclude-standard', '--', ...selected]).toString().trim()
+if (untracked) throw new Error(`发布资料尚未提交：\n${untracked}`)
+const commit = git(['rev-parse', 'HEAD']).toString().trim()
+const pkg = JSON.parse(git(['show', 'HEAD:code/dsh-trpg/package.json']))
+const label = `${pkg.name}-${pkg.version}`
+const out = path.join(root, 'releases', label)
+if (fs.existsSync(out)) throw new Error(`发布目录已存在，不会覆盖：${out}`)
+const project = path.join(out, label)
+const plugin = path.join(project, 'code/dsh-trpg')
+const tracked = git(['ls-tree', '-rz', '--name-only', 'HEAD', '--', ...selected]).toString().split('\0').filter(Boolean)
+const allowed = name => /^code\/dsh-trpg\/(engine|lib|data|server|web|scripts|bin|prompt|test)\//.test(name)
+  || /^code\/dsh-trpg\/(package.json|cordis.patch.yml|README.md|DESIGN.md)$/.test(name)
+  || /^(center_setting|character_setting|world_setting|light_rule)\/.*\.(md|json)$/.test(name)
+  || /^docs\/.*\.(md|png)$/.test(name)
+  || /^(README.md|launch-first-test.cmd|launch-trpg.cmd)$/.test(name)
+fs.mkdirSync(project, { recursive: true })
+for (const name of tracked.filter(allowed)) {
+  const bytes = git(['show', `HEAD:${name}`])
+  const destination = path.join(project, name)
   fs.mkdirSync(path.dirname(destination), { recursive: true })
-  const data = fs.readFileSync(source)
-  fs.writeFileSync(destination, data, { flag: 'wx' })
-  manifest.push({ path: relative.replaceAll('\\', '/'), bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') })
+  fs.writeFileSync(destination, bytes, { flag: 'wx' })
 }
-function copyDir(relative, allowed = () => true) {
-  for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
-    const name = path.join(relative, entry.name)
-    if (entry.isSymbolicLink()) throw new Error(`不能打包符号链接 ${name}`)
-    if (entry.isDirectory()) copyDir(name, allowed)
-    else if (allowed(name)) copyFile(name)
+const { releaseInfo } = await import(pathToFileURL(path.join(plugin, 'engine/version.js')))
+const release = releaseInfo()
+fs.writeFileSync(path.join(plugin, 'RELEASE.json'), JSON.stringify(release, null, 2) + '\n')
+const npmCli = process.env.npm_execpath
+if (!npmCli || !fs.existsSync(npmCli)) throw new Error('请通过 npm run release:build 执行，以使用当前 npm CLI')
+const packed = JSON.parse(execFileSync(process.execPath, [npmCli, 'pack', '--json', '--pack-destination', out, '--registry=https://registry.npmjs.org'], { cwd: plugin, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }))[0]
+if (packed.name !== release.name || packed.version !== release.packageVersion) throw new Error('npm 包身份不匹配')
+const tgz = path.join(out, packed.filename)
+const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'trpg-release-'))
+try {
+  execFileSync('tar', ['-xzf', tgz, '-C', unpacked])
+  for (const { path: name } of packed.files) {
+    if (!fs.readFileSync(path.join(unpacked, 'package', name)).equals(fs.readFileSync(path.join(plugin, name)))) throw new Error(`npm/ZIP 文件不一致：${name}`)
+  }
+  const installed = await import(pathToFileURL(path.join(unpacked, 'package/engine/version.js')))
+  if (installed.releaseInfo().contentHash !== release.contentHash) throw new Error('npm 运行资料指纹不一致')
+} finally { fs.rmSync(unpacked, { recursive: true, force: true }) }
+const files = []
+function collect(dir, prefix = '') {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const name = prefix + entry.name
+    if (entry.isDirectory()) collect(path.join(dir, entry.name), `${name}/`)
+    else {
+      const bytes = fs.readFileSync(path.join(dir, entry.name))
+      files.push({ path: name, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') })
+    }
   }
 }
-for (const dir of ['engine', 'lib', 'data', 'server', 'web', 'scripts', 'bin', 'prompt', 'test']) copyDir(`code/dsh-trpg/${dir}`)
-for (const file of ['package.json', 'cordis.patch.yml', 'README.md', 'DESIGN.md']) copyFile(`code/dsh-trpg/${file}`)
-for (const dir of ['center_setting', 'character_setting', 'world_setting', 'light_rule']) copyDir(dir, (p) => /\.(md|json)$/.test(p))
-copyDir('docs', p => /\.(md|png)$/.test(p))
-for (const file of ['README.md', 'launch-first-test.cmd', 'launch-trpg.cmd']) copyFile(file)
-if (fs.existsSync(path.join(root, '试玩预览.png'))) copyFile('试玩预览.png')
-fs.mkdirSync(path.join(out, 'save'), { recursive: true })
-fs.writeFileSync(path.join(out, 'MANIFEST.json'), JSON.stringify({ version: 'genshin_trpg_v0.02', builtAt: new Date().toISOString(), files: manifest }, null, 2) + '\n')
-console.log(`交付目录：${out}\n${manifest.length} 个文件；不包含存档、历史归档、记忆日志、依赖目录或密钥。`)
+collect(project)
+fs.mkdirSync(path.join(project, 'save'))
+fs.writeFileSync(path.join(project, 'MANIFEST.json'), JSON.stringify({ release, commit, npm: { filename: packed.filename, integrity: packed.integrity, shasum: packed.shasum }, files }, null, 2) + '\n')
+const zip = path.join(out, `${label}.zip`)
+if (process.platform === 'win32') {
+  const quote = value => `'${value.replaceAll("'", "''")}'`
+  execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Compress-Archive -LiteralPath ${quote(project)} -DestinationPath ${quote(zip)} -CompressionLevel Optimal`])
+} else execFileSync('zip', ['-q', '-r', zip, label], { cwd: out })
+const sums = [zip, tgz].map(file => `${createHash('sha256').update(fs.readFileSync(file)).digest('hex')}  ${path.basename(file)}`).join('\n') + '\n'
+fs.writeFileSync(path.join(out, 'SHA256SUMS'), sums)
+console.log(JSON.stringify({ release, commit, output: out, files: files.length, npm: packed.filename, zip: path.basename(zip) }, null, 2))

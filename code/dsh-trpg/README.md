@@ -1,10 +1,10 @@
 # genshin_trpg_v0.02
 
-原神同人跑团版本 v0.02，包版本 0.0.2。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
+原神同人跑团版本 v0.02，包版本 0.0.3。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
 
 ## 安装到 DSH
 
-插件与npm包名为 `genshin_trpg`。在 DSH 插件管理中选择从 npm 添加并输入 `genshin_trpg`，或运行 `dsh plugin --profile web add genshin_trpg@0.0.2`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
+插件与npm包名为 `genshin_trpg`。在 DSH 插件管理中选择从 npm 添加并输入 `genshin_trpg`，或运行 `dsh plugin --profile web add genshin_trpg@0.0.3`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
 
 需要 Node.js 22 或更新版本；本包通过 `@deepseek-ai/dsh-tools` peer dependency 接入 DSH 宿主。实际兼容性取决于当前宿主提供的工具接口，更新宿主后应按项目的 DSH 接口检查说明复核。
 
@@ -21,7 +21,7 @@
 独立主线路径：正式new档默认未结识旅行者，可直接经骑士团、居民和现场证据参与风龙调查。trpg_party status读取met/joined/present；traveler操作依次按实际事件meet、join（玩家同意后playerConfirmed:true）、leave、return、dismiss。未入队或不在场的旅行者不参与协助、战斗、受击、物品或现场恢复。demo预设同行；旧档有旅行者且无明确不见面标记时兼容同行，不自动重写历史。独行遭遇保留单体伤害，不再折扣；无队友时最多2点预算和2个独立敌人，旅行者实际参战时普通遭遇最多3点和3个独立敌人，可单独对抗一名首领。独行首领HP65/18/20等数值与预算详见工作区 docs/rules/finalized-stat-rules-v1.0.md；新限制待实机验收。
 
 - npm test：使用 scripts/test.mjs 收集测试，兼容 Windows，不依赖 shell 通配符。
-- 当前逐文件运行共 168 项通过：dice 14 + enemies 7 + engine 31 + items 4 + mainline 3 + participation 6 + player-check 12 + runtime 35 + server 3 + tags-runtime 5 + consistency 14 + known-fixes 12 + apply-hp 7 + thread-gate 15。
+- 当前源码完整回归 258 项通过；正式发布前同时检查 doctor、19 工具注册、ZIP/npm 共用文件及内容指纹。
 - test/consistency.test.js 覆盖：长日志复用已校验前缀与前缀被改写时的强制重验、场景跨日漂移提示（含旧档只读推导）、敌方元素攻击的反应与附着消耗、叙事已写旅行者出场但未登记时的提示、有未收束事项时禁止换站、篇章结束宣告时核对主线核心危机。
 - test/apply-hp.test.js 覆盖：`trpg_apply` 的 damage/heal/带符号 hp 语义、混用与绝对目标值误用的拒绝、超出缺口治疗被拒、伤害跨实例保留与等价写法重放。
 - npm run doctor：检查环境、三种建卡方案、事务建档、判定、关场与回放。
@@ -114,3 +114,9 @@ DSH新团opening默认分层：返回核心主持契约、当前地区与guidanc
 ## 现行规则与身份边界
 
 本包运行提示词及 data 为工作区现行正本的构建副本，不能以版本号相同推定内容已同步。工作区 releases/ 与 archive/ 只供历史追溯，不作 GM 规则检索入口。按主题读取 trpg_rules 与人物 profile；暂时控制不会永久撤销群攻资格，身份秘密按条目条件与知情对象限制。工作区文件修改后需重载宿主才能验收；本文不表示 npm 发布包已经更新。
+
+## 版本识别与发布
+
+当前包版本0.0.3，产品系列v0.02，规则版本0.02，存档格式0.01；由package.json的version/trpg字段统一提供。trpg_save的version操作及trpg_rules的scope:version均可在未建档时查询实际加载版本和内容指纹，保存面板也会显示。load返回当前release与存档compatibility，state.version仅表示历史创建版本。
+
+旧档未记录规则版本时继续兼容并明确提示，不重写历史。未知格式或不匹配规则禁止读写及回溯，须使用匹配版本或显式迁移。正式包包含RELEASE.json，启动核对运行资料；指纹忽略换行差异。完整源码提交后运行npm run release:build，从同一Git提交生成ZIP、npm TGZ、SHA256SUMS；发布生成的同一TGZ，不直接发布工作目录。npm包不包含完整工作区和测试用例，doctor与dsh:check仍可执行；完整测试在GitHub ZIP或源码中运行。

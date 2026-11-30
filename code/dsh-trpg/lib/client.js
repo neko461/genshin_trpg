@@ -96,6 +96,7 @@ window.__ModuleLoader__.load({
       const [panel, setPanel] = React.useState(null)
       const [mode, setMode] = React.useState('solo')
       const [slots, setSlots] = React.useState([])
+      const [release, setRelease] = React.useState(null)
       const [slot, setSlot] = React.useState('')
       const [checkpoints, setCheckpoints] = React.useState([])
       const [selected, setSelected] = React.useState('')
@@ -131,6 +132,7 @@ window.__ModuleLoader__.load({
           setMode(nextMode)
         }
         setSlots(found.slots)
+        setRelease(found.release ?? null)
         const remembered = localStorage.getItem(slotKey) ?? localStorage.getItem(`dsh-trpg-slot-${sessionId}`)
         const preferred = found.binding?.mode === nextMode ? found.binding.slot : remembered
         const nextSlot = found.slots.includes(preferred) ? preferred : found.slots.length === 1 ? found.slots[0] : ''
@@ -220,6 +222,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'trpg-save-toggle', 'aria-expanded': panel === 'load', onClick: () => panel === 'load' ? close() : open('load') }, '读取存档')),
         panel && h('section', { className: 'trpg-save-panel', role: 'dialog', 'aria-modal': false, 'aria-label': panel === 'save' ? '主动保存进度' : '读取存档' },
           h('div', { className: 'trpg-save-top' }, h('h3', null, panel === 'save' ? '保存当前进度' : '读取回溯存档'), h('button', { type: 'button', className: 'trpg-save-close', onClick: close, 'aria-label': '关闭' }, '×')),
+          release && h('p', { className: 'trpg-save-muted', title: release.contentHash }, `插件 ${release.packageVersion} · 规则 ${release.rulesVersion} · ${release.contentHash.slice(0, 12)}`),
           h('p', { className: 'trpg-save-muted' }, panel === 'save' ? '建立此刻的回溯点，之后可在这里重新分支测试。' : '读取点会恢复游戏状态并创建新存档，原档保留。新建的进度点会关联 DSH 对话位置，读取时自动创建并打开聊天分支；旧进度点没有对话位置时只恢复游戏状态。'),
           h('div', { className: 'trpg-save-row' },
             h('label', null, '模式', h('select', { value: mode, disabled: busy, onChange: event => changeMode(event.target.value) }, h('option', { value: 'solo' }, '单人'), h('option', { value: 'multi' }, '多人'))),

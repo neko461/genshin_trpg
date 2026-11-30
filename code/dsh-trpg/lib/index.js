@@ -5,6 +5,7 @@ import { Runtime } from '../engine/runtime.js'
 import { branchCheckpoint, createCheckpoint, listCheckpoints } from '../engine/checkpoints.js'
 import { createUsageMetrics } from './usage-metrics.js'
 import { createSessionBindings } from './session-binding.js'
+import { releaseInfo } from '../engine/version.js'
 export const name = 'genshin_trpg'
 export const inject = ['tools', 'userQuestions', 'connection']
 export function apply(ctx) {
@@ -37,7 +38,7 @@ export function apply(ctx) {
           let result
           if (op === 'slots') {
             const slots = runtime.execute({ tool: 'trpg_save', mode, slot: slot || 'dsh_ui', input: { op: 'list' } })
-            result = { slots: slots[mode] ?? [], binding: sessionBindings.get(body.sessionId) }
+            result = { slots: slots[mode] ?? [], binding: sessionBindings.get(body.sessionId), release: releaseInfo() }
           } else if (op === 'list') result = { checkpoints: listCheckpoints(root, mode, slot) }
           else if (op === 'save') {
             const binding = sessionBindings.get(body.conversation?.sessionId ?? body.sessionId)

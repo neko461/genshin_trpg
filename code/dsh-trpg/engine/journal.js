@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { saveCompatibility } from './version.js'
 
 export const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 /**
@@ -130,6 +131,7 @@ export class Journal {
   load() {
     const all = this.records()
     if (!all.length) throw new Error('槽位尚未创建，请先新建战役')
+    saveCompatibility(all.at(-1).after)
     return structuredClone(all.at(-1).after)
   }
   commit(command, input, mutate, { create = false, requestId, expectedRevision } = {}) {
@@ -141,6 +143,7 @@ export class Journal {
     try {
       fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }))
       const events = this.records()
+      if (events.length) saveCompatibility(events.at(-1).after)
       const fingerprint = fingerprintOf(command, input)
       const legacyFingerprint = hash({ command, input })
       if (requestId) {

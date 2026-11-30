@@ -2,9 +2,9 @@
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**GitHub 下载更新于 2026-11-30。** 源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。产品标识为 `genshin_trpg_v0.02`。
+**发布版本：`genshin_trpg@0.0.3`（2026-11-30）。** GitHub ZIP 与 npm 使用同一次提交的运行资料，具有相同内容指纹。 源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。产品标识为 `genshin_trpg_v0.02`。
 
-- [下载 2026-11-30 完整 v0.02 发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.02-20261130/genshin_trpg_v0.02-20261130.zip)
+- [下载 0.0.3 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.0.3/genshin_trpg-0.0.3.zip)
 - [版本说明](docs/guides/release-notes-v0.02.md) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
 
 ## v0.02 新增与完善
@@ -49,17 +49,17 @@
 
 ## 安装与开始
 
-需要 Node.js 22+ 和可用的 DSH 宿主。**npm包 `genshin_trpg@0.0.2` 已公开发布**，同时提供完整项目源码与ZIP。
+需要 Node.js 22+ 和可用的 DSH 宿主。**npm包 `genshin_trpg@0.0.3` 已公开发布**，同时提供完整项目源码与ZIP。
 
 ### 从npm安装
 
 在DSH插件管理中输入 `genshin_trpg`，或运行：
 
 ```text
-dsh plugin --profile web add genshin_trpg@0.0.2
+dsh plugin --profile web add genshin_trpg@0.0.3
 ```
 
-安装后按宿主提示重载或重启。npm 上的 `0.0.2` 对应 2026-10-28 发布。要使用本页所列的 2026-11-30 更新，请下载上方 ZIP 或克隆仓库，再按下方源码方式挂载插件。
+安装后按宿主提示重载或重启。npm 与上方 ZIP 的当前包版本均为 `0.0.3`。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
 
 ### 从源码安装
 
@@ -80,9 +80,19 @@ dsh plugin --profile web add genshin_trpg@0.0.2
 
 DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从旧 `dsh-trpg` 名称迁移时，参见[改名与挂载说明](docs/guides/plugin-name-migration.md)。源码目录名暂保留，避免旧启动路径失效；公开插件名称已统一。
 
+## 核对版本与升级
+
+- 包版本 `0.0.3` 用于 npm、GitHub Release 标签和下载文件名；产品系列为 v0.02。
+- 规则版本 `0.02` 与存档格式 `0.01` 独立记录。修复程序不意味着必须升级存档格式。
+- 保存/读取面板显示实际加载的插件版本、规则版本和内容指纹。也可只读调用 `trpg_save`，参数 `mode:"solo",slot:"version_check",input:{op:"version"}`，无需创建存档；`trpg_rules` 的 `scope:"version"` 返回相同信息。
+- 新档记录创建包版本、规则版本及存档格式。旧档缺规则标记时明确提示兼容继续，保留原历史，不把旧档冒充新建档；未知格式或不匹配规则拒绝读写/回溯，需使用匹配版本或显式迁移。
+- 正式 npm 和 ZIP 包均含 `code/dsh-trpg/RELEASE.json`（npm 包内在根目录）；启动时核对运行资料，混装或损坏会报错。内容指纹忽略 Windows/Unix 换行差异，逐文件精确字节以 ZIP 的 `MANIFEST.json` 为准。
+
+维护发布时先完成验证、提交源码，再在插件目录运行 `npm run release:build`。脚本拒绝未提交的发布资料，从 Git 提交生成完整 ZIP、npm TGZ 和 `SHA256SUMS`，逐文件比较两端共用资料；将生成的同一 TGZ 发布到 npm，并把 TGZ、ZIP 和校验文件上传到同名版本的 GitHub Release。禁止以旧版本号替换新内容，历史附件保持不变。
+
 ## 验证与当前边界
 
-- 当前源码自动回归 **254 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
+- 当前源码自动回归 **258 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
 - 模型主持质量、压缩后恢复、分层资料调用及真实 token 节省仍需持续实机验收；自动测试通过不代表所有剧情与长期平衡均已验收。
 - 已有多人角色结算，不等于已经实现互联网房间。服务器、MySQL 和公共联机平台目前是[可选联机方案](docs/design/multiplayer-room-platform-plan.md)，**本地单人无需云服务器或云数据库**。
 - `launch-first-test.cmd` 与 17891 页面是固定开发验证台，不是实时 AI 主持入口。

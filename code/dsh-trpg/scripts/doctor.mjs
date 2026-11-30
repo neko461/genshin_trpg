@@ -2,14 +2,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import { fileURLToPath } from 'node:url'
 import { Runtime, VERSION } from '../engine/runtime.js'
 import { BUILD_SCHEMES, validateBuild } from '../engine/rules.js'
 import { createTools } from '../lib/tools.js'
 import { listEnemies } from '../engine/enemies.js'
-const root = process.env.TRPG_ROOT || fileURLToPath(new URL('../../..', import.meta.url))
+import { releaseInfo } from '../engine/version.js'
 assert(Number(process.versions.node.split('.')[0]) >= 22, '需要 Node.js 22 或更高版本')
-for (const p of ['center_setting/center_setting.md', 'docs/rules/timeline.md', 'docs/rules/finalized-stat-rules-v1.0.md', 'docs/rules/mainline-rules.md', 'docs/gm/gm-handbook.md']) assert(fs.existsSync(path.join(root, p)), `缺少 ${p}`)
+for (const p of ['gm-core.md', 'gm-system.md', 'mainline-rules.md']) assert(fs.existsSync(new URL(`../prompt/${p}`, import.meta.url)), `缺少 ${p}`)
+const release = releaseInfo()
+console.log(`插件 ${release.packageVersion} · 规则 ${release.rulesVersion} · 存档格式 ${release.saveSchemaVersion} · ${release.contentHash.slice(0, 12)}`)
 for (const value of Object.values(BUILD_SCHEMES)) assert(validateBuild(value).ok)
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trpg-doctor-'))
 try {

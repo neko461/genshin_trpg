@@ -76,6 +76,7 @@ export function createSessionBindings(root) {
     const binding = get(session?.id)
     if (!binding) return null
     requireSlot(binding, args.mode, args.slot)
+    if (tool === 'trpg_save' && args.input.op === 'version') return null
     const load = tool === 'trpg_save' && args.input.op === 'load'
     if (tool === 'trpg_save' && ['new', 'demo', 'branch'].includes(args.input.op)) {
       throw new Error('本会话已有绑定存档。请在新会话开档，或用界面读取回溯点创建新分支。')

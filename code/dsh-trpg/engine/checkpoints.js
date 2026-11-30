@@ -3,6 +3,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { Journal, fingerprintOf, hash, safeId } from './journal.js'
 import { publicState } from './campaign.js'
+import { saveCompatibility } from './version.js'
 
 function assertSafePath(root, parts) {
   let current = path.resolve(root)
@@ -32,6 +33,7 @@ function verifyCheckpoint(root, file, expectedMode, expectedSlot) {
   const journal = new Journal(root, data.mode, data.slot)
   journal.verifyRecords(data.events)
   if (hash(data.events.at(-1).after) !== hash(data.state) || data.state.revision !== data.revision || hash(data.state) !== data.stateHash) throw new Error('回溯点状态与日志不一致')
+  saveCompatibility(data.state)
   return data
 }
 
@@ -62,6 +64,7 @@ export function createCheckpoint(root, mode, slot, name, description = '', conve
   const events = journal.records()
   if (!events.length) throw new Error('槽位尚未创建，不能保存回溯点')
   const state = structuredClone(events.at(-1).after)
+  saveCompatibility(state)
   const id = `cp_${Date.now().toString(36)}_${randomUUID().replaceAll('-', '').slice(0, 10)}`
   const body = {
     id, mode, slot, name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : `第 ${events.length} 笔事件`,

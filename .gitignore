@@ -32,3 +32,6 @@ dist/
 !npm-shrinkwrap.json
 .DS_Store
 Thumbs.db
+
+# Reproducible release outputs are uploaded as GitHub assets, not source.
+/releases/genshin_trpg-[0-9]*/
