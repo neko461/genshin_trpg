@@ -1,0 +1,41 @@
+{
+  "format": "trpg-context-acceptance-v1",
+  "release": {
+    "name": "genshin_trpg",
+    "packageVersion": "0.2.0",
+    "productVersion": "0.2.0",
+    "rulesVersion": "0.02",
+    "saveSchemaVersion": "0.01",
+    "contentHash": "3b24a78eb794fbab40cecd64b184085873a3a98b4cb871b440aca1ec5e9ac734"
+  },
+  "unit": "JavaScript string characters, not model tokens",
+  "providerTokens": null,
+  "checks": {
+    "stagedOpeningAtMostHalf": true,
+    "longNarrateAtMostThird": true,
+    "exactDeltaReconstruction": true
+  },
+  "openingRatio": 0.22161413942042732,
+  "longNarrateRatio": 0.11303531375515101,
+  "opening": {
+    "fullChars": 78023,
+    "stagedChars": 17291
+  },
+  "freshLoad": {
+    "completeCompactChars": 3345,
+    "modelChars": 3345
+  },
+  "longNarrate": {
+    "completeCompactChars": 19171,
+    "modelChars": 2167
+  },
+  "battleCalls": 3,
+  "battleTotal": {
+    "completeCompactChars": 63596,
+    "modelChars": 11873
+  },
+  "finalBattle": {
+    "completeCompactChars": 21698,
+    "modelChars": 4204
+  }
+}

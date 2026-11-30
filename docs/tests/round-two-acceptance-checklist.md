@@ -89,3 +89,12 @@ solo/adventure_01的记录显示：玩家决定留在璃月港参加请仙典仪
 - [ ] guidanceSections逐字覆盖两份父文档；guidanceSubsections的每个ID均唯一定位；catalog列出并可通过Runtime读回；验证子节不夹带邻节且不建档。
 - [ ] 运行 guidance-loading.test.js，包含顶层增删改名、子节缺失/重复的失败用例；正文编辑不改变ID。
 - [ ] 主线正本与prompt镜像逐字一致，生成角色源/MD/data一致；宿主重载后再作实际按需调用验收，自动测试不等于已重载。
+
+
+### 安装、版本与上下文的当前验收入口（2026-11-30）
+
+安装/Native协议由真实DSH 0.2.0-rc.2隔离宿主复测，不再只依赖工具注册桩：管理器inspect/install/启停、19工具、分层预算、35笔delta与完整load、宿主重启恢复。测量门槛及提供者A/B、PTC和模型叙事待测项见[上下文协议第6节](../design/model-context-and-guidance-protocol.md)。这不自动改变本文历史剧情验收记录，也不代表外部商店已重新采集L5。
+
+- 已通过的源码报告：[真实宿主](host-acceptance-v0.2.0.json)、[字符预算](context-budget-v0.2.0.json)。正式TGZ须以相同脚本再验。
+- 声明支持DSH >=0.2.0-rc.2且<0.3.0；本机真实宿主仅0.2.0-rc.2已测，0.2.1/0.2.2的外部“生态插件”标记不当作本项目运行验收。
+- 对外版本只看package.json.version及trpg_save version，规则0.02/格式0.01不是第二套产品发布号；第三方10月份快照不作为当前包失败证据。

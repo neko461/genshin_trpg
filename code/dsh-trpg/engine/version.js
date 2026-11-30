@@ -8,7 +8,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 export const PACKAGE_VERSION = pkg.version
 export const RULES_VERSION = pkg.trpg.rulesVersion
 export const SAVE_SCHEMA_VERSION = pkg.trpg.saveSchemaVersion
-export const VERSION = `${pkg.name}_v${pkg.trpg.productVersion}`
+export const VERSION = `${pkg.name}@${PACKAGE_VERSION}`
 
 let release
 export function releaseInfo() {
@@ -31,7 +31,7 @@ export function releaseInfo() {
     hash.update(`${name}\0${bytes.length}\0`).update(bytes)
   }
   release = Object.freeze({ name: pkg.name, packageVersion: PACKAGE_VERSION,
-    productVersion: pkg.trpg.productVersion, rulesVersion: RULES_VERSION,
+    productVersion: PACKAGE_VERSION, rulesVersion: RULES_VERSION,
     saveSchemaVersion: SAVE_SCHEMA_VERSION, contentHash: hash.digest('hex') })
   const manifest = path.join(root, 'RELEASE.json')
   if (fs.existsSync(manifest)) {

@@ -301,3 +301,12 @@ GitHub 仓库 `neko461/genshen_TRPG` 已在用户确认后设为公开，并添�
 - 新档记录包0.0.3、规则0.02、格式0.01；旧档保留历史创建版本并提示缺少规则记录。未知格式和不匹配规则拒绝读写/回溯，不修改事件校验链。
 - 发布从同一已提交源码生成ZIP/TGZ/SHA256SUMS，逐文件比较两端共用内容；RELEASE.json启动验证，防止混装。拒绝直接发布未构建目录，npm安装后的doctor不再依赖外部工作区文档。
 - 新增版本查询、旧档无损读取/分支、不兼容版本拒绝、跨换行身份和混装启动拒绝回归。完整258项与19工具检查结果见发布记录；发布完成情况以正式Release/npm为准。
+
+
+## 2026-11-30 统一0.2.0身份并补真实宿主/上下文验收
+
+- 正式0.0.3原本已包含dsh.bundle、peerDependencies和Node>=22；真实DSH0.2.0-rc.2管理器识别bundle:true并安装applied，纠正“管理器必定拒绝”的旧快照结论。第三方目录仍展示2026-10月份资料；仓库About残留v0.01已改为无版本的功能说明，不冒充已刷新第三方数据。
+- 唯一对外版本改为0.2.0：package.version驱动运行时VERSION及release.productVersion兼容别名，不再另设productVersion字段。规则0.02/格式0.01及旧档历史保留；GM标题改为无版本常量并同步guidance manifest。
+- SDK peer从*改为>=0.2.0-rc.2 <0.3.0；optional peer避免独立安装影子宿主，开发SDK固定实测0.2.0-rc.2。声明支持范围与逐版本实测分开，不保证所有预览版已验。
+- 新增真实dsh:host-check，临时profile经管理器安装/停启、19工具、42次Native调用、分层预算、35笔精确delta、完整load及重启恢复。源码实测通过；正式TGZ发布前用同一脚本复验。
+- context:bench新增自动预算和精确重建断言、JSON报告；上下文协议拆分安装、Native、真实compaction、PTC、提供者用量和叙事/UI门槛。实际token仍为null，未以字符量冒充token节约。

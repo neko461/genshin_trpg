@@ -1,12 +1,12 @@
-# genshin_trpg_v0.02
+# genshin_trpg · 0.2.0
 
-原神同人跑团版本 v0.02，包版本 0.0.3。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
+原神同人跑团插件版本 0.2.0（唯一对外版本取自 package.json.version）。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
 
 ## 安装到 DSH
 
-插件与npm包名为 `genshin_trpg`。在 DSH 插件管理中选择从 npm 添加并输入 `genshin_trpg`，或运行 `dsh plugin --profile web add genshin_trpg@0.0.3`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
+插件与npm包名为 `genshin_trpg`。在 DSH 插件管理中选择从 npm 添加并输入 `genshin_trpg`，或运行 `dsh plugin --profile web add genshin_trpg@0.2.0`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
 
-需要 Node.js 22 或更新版本；本包通过 `@deepseek-ai/dsh-tools` peer dependency 接入 DSH 宿主。实际兼容性取决于当前宿主提供的工具接口，更新宿主后应按项目的 DSH 接口检查说明复核。
+需要 Node.js 22 或更新版本。声明 DSH >=0.2.0-rc.2 且 <0.3.0，通过 optional peer `@deepseek-ai/dsh-tools` 接入宿主，避免独立安装额外宿主副本；开发测试用0.2.0-rc.2。真实管理器安装/启停和Native输出已在0.2.0-rc.2通过，其他预览版不冒充逐版本已测。
 
 安装包仅包含运行时代码、主持提示、审核后的世界资料和文档；存档、用户数据、配置密钥及本地依赖不会打包。第一次开团前请阅读下面的 DSH 适配与存储说明，并在宿主里创建新的独立存档槽。
 
@@ -29,7 +29,7 @@
 
 ## DSH 适配
 
-lib/index.js 从宿主导入 @deepseek-ai/dsh-tools，注册 lib/tools.js 的 19 个工具。保留 cordis 挂载声明。使用系统提示词 prompt/gm-system.md。宿主版本和插件接口可能演进，发布包不锁定某个 DSH 预览版；遇到工具注册错误时先按当前宿主版本运行 `npm run dsh:check`。
+lib/index.js 从宿主导入 @deepseek-ai/dsh-tools，注册 lib/tools.js 的 19 个工具。保留 cordis 挂载声明。使用系统提示词 prompt/gm-system.md。宿主版本和插件接口可能演进，兼容范围与实测版本分别记录；遇到工具注册错误时先核对宿主范围，再运行 `npm run dsh:check`。
 
 每次工具调用必须传 mode、slot、input，建议带唯一 requestId；写操作可带 expectedRevision 防止旧页面覆盖新状态。不同会话不共享全局活动槽位。
 
@@ -117,6 +117,14 @@ DSH新团opening默认分层：返回核心主持契约、当前地区与guidanc
 
 ## 版本识别与发布
 
-当前包版本0.0.3，产品系列v0.02，规则版本0.02，存档格式0.01；由package.json的version/trpg字段统一提供。trpg_save的version操作及trpg_rules的scope:version均可在未建档时查询实际加载版本和内容指纹，保存面板也会显示。load返回当前release与存档compatibility，state.version仅表示历史创建版本。
+对外包/产品版本统一为0.2.0，由package.json.version提供；release.productVersion保留为同值兼容字段。规则版本0.02和存档格式0.01独立记录兼容协议，不是第二套产品号。trpg_save的version操作及trpg_rules的scope:version均可在未建档时查询实际加载版本和内容指纹，保存面板也会显示。load返回当前release与存档compatibility，state.version仅表示历史创建版本。
 
 旧档未记录规则版本时继续兼容并明确提示，不重写历史。未知格式或不匹配规则禁止读写及回溯，须使用匹配版本或显式迁移。正式包包含RELEASE.json，启动核对运行资料；指纹忽略换行差异。完整源码提交后运行npm run release:build，从同一Git提交生成ZIP、npm TGZ、SHA256SUMS；发布生成的同一TGZ，不直接发布工作目录。npm包不包含完整工作区和测试用例，doctor与dsh:check仍可执行；完整测试在GitHub ZIP或源码中运行。
+
+## 可重复的真实宿主验收
+
+运行 npm run dsh:host-check -- --dsh-root <已安装的@deepseek-ai/dsh包目录> --spec genshin_trpg@0.2.0 --output <JSON路径>。脚本在独立临时DSH_HOME/TRPG_ROOT中通过真实PluginManager安装、启停、执行19工具、比较Native content/value、重建35笔delta及重启读档；不使用玩家配置/存档，不调用模型或demo。npm run dsh:check仍只是适配层检查，不能替代这个入口；也不能将本地报告当成外部商店已重新给出L5。
+
+Web/Desktop管理器可以按npm精确包名安装。本仓库根是资料工作区，清单在code/dsh-trpg，不能把GitHub根目录误当插件包。标准安装以npm包为入口；源码安装使用已列出的link子目录。
+
+上下文门槛：分层开场字符数≤完整开场50%、固定35段后常规叙事≤完整状态1/3、delta与load和重启恢复差异为0。提供者token A/B、PTC外层及真实模型叙事另行验收，字符下降不能推导费用下降。

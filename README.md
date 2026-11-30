@@ -1,13 +1,13 @@
-# genshin_trpg · v0.02 发布版
+# genshin_trpg · 0.2.0
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**发布版本：`genshin_trpg@0.0.3`（2026-11-30）。** GitHub ZIP 与 npm 使用同一次提交的运行资料，具有相同内容指纹。 源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。产品标识为 `genshin_trpg_v0.02`。
+**发布版本：`genshin_trpg@0.2.0`（2026-11-30）。** GitHub ZIP 与 npm 使用同一次提交的运行资料，具有相同内容指纹。源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。对外版本以 `package.json.version` 为准，运行时标识为 `genshin_trpg@0.2.0`。
 
-- [下载 0.0.3 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.0.3/genshin_trpg-0.0.3.zip)
-- [版本说明](docs/guides/release-notes-v0.02.md) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
+- [下载 0.2.0 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.2.0/genshin_trpg-0.2.0.zip)
+- [当前版本与验收](#核对版本与升级) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
 
-## v0.02 新增与完善
+## 当前功能与改进
 
 - 无神之眼的自定义角色可经玩家确认使用一种战斗元素，按现有规则消耗能量、施加附着或触发反应。已确认的飞行等叙事能力可与战斗元素共存。
 
@@ -45,21 +45,21 @@
 - 有界 Journal 缓存复用已校验数据，保留外部改写检查、事务锁和版本检查。
 - 提供本地字符量对照和 DSH 实际模型用量统计；统计不保存聊天正文、工具参数或密钥。
 
-临时夹具中，分层开场从 58,155 降至约 9,400 字符，长团一次叙事结算从 19,149 降至 2,204 字符。后续细则查询也会占用上下文，**字符降幅不等同于 token 或费用降幅**。
+2026-11-30 固定夹具中，分层开场从 78,023 降至 17,291 字符，长团一次叙事结算从 19,171 降至 2,167 字符。后续细则查询也会占用上下文，**字符降幅不等同于 token 或费用降幅**。
 
 ## 安装与开始
 
-需要 Node.js 22+ 和可用的 DSH 宿主。**npm包 `genshin_trpg@0.0.3` 已公开发布**，同时提供完整项目源码与ZIP。
+需要 Node.js 22+。声明的宿主范围为 DSH `>=0.2.0-rc.2 <0.3.0`；本轮真实宿主验收为 `0.2.0-rc.2`，其他 0.2 预览版仍需各自验证。**npm包 `genshin_trpg@0.2.0` 已公开发布**，同时提供完整项目源码与ZIP。
 
 ### 从npm安装
 
-在DSH插件管理中输入 `genshin_trpg`，或运行：
+在 Web/Desktop 的官方插件管理器中输入 `genshin_trpg@0.2.0`，或运行：
 
 ```text
-dsh plugin --profile web add genshin_trpg@0.0.3
+dsh plugin --profile web add genshin_trpg@0.2.0
 ```
 
-安装后按宿主提示重载或重启。npm 与上方 ZIP 的当前包版本均为 `0.0.3`。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
+管理器与 CLI 均可安装，CLI 不是唯一入口。插件清单位于仓库的 `code/dsh-trpg/package.json`，资料仓库根目录本身不是 npm 包；从管理器安装请使用上面的 npm 精确版本。npm 与上方 ZIP 的当前包版本均为 `0.2.0`。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
 
 ### 从源码安装
 
@@ -82,7 +82,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 
 ## 核对版本与升级
 
-- 包版本 `0.0.3` 用于 npm、GitHub Release 标签和下载文件名；产品系列为 v0.02。
+- `package.json.version` 是唯一对外版本：npm、运行时、GitHub Release 标签、下载文件名均使用 `0.2.0`。旧文档的 v0.02 是历史系列称呼，不能代替实际安装版本。
 - 规则版本 `0.02` 与存档格式 `0.01` 独立记录。修复程序不意味着必须升级存档格式。
 - 保存/读取面板显示实际加载的插件版本、规则版本和内容指纹。也可只读调用 `trpg_save`，参数 `mode:"solo",slot:"version_check",input:{op:"version"}`，无需创建存档；`trpg_rules` 的 `scope:"version"` 返回相同信息。
 - 新档记录创建包版本、规则版本及存档格式。旧档缺规则标记时明确提示兼容继续，保留原历史，不把旧档冒充新建档；未知格式或不匹配规则拒绝读写/回溯，需使用匹配版本或显式迁移。
@@ -92,7 +92,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 
 ## 验证与当前边界
 
-- 当前源码自动回归 **258 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
+- 当前源码自动回归 **258 项通过**。真实 DSH 插件管理器安装/启停、19工具、Native 输出与宿主重启恢复已通过，报告见[上下文验收矩阵](docs/design/model-context-and-guidance-protocol.md#6-可度量验收矩阵2026-11-30)。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
 - 模型主持质量、压缩后恢复、分层资料调用及真实 token 节省仍需持续实机验收；自动测试通过不代表所有剧情与长期平衡均已验收。
 - 已有多人角色结算，不等于已经实现互联网房间。服务器、MySQL 和公共联机平台目前是[可选联机方案](docs/design/multiplayer-room-platform-plan.md)，**本地单人无需云服务器或云数据库**。
 - `launch-first-test.cmd` 与 17891 页面是固定开发验证台，不是实时 AI 主持入口。
@@ -110,6 +110,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 ```text
 npm test
 npm run dsh:check
+npm run dsh:host-check -- --dsh-root <已安装的DSH包目录> --spec genshin_trpg@0.2.0 --output <报告路径>
 npm run doctor
 npm run characters:build
 npm run context:bench

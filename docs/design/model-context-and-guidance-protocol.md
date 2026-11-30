@@ -1,6 +1,6 @@
 # 模型上下文、资料加载与存档缓存协议
 
-状态：2026-10-28已实现，DSH实机叙事与实际用量对照待验收。
+状态：引擎协议自动回归已通过。2026-11-30 在真实 DSH 0.2.0-rc.2 的隔离 Web profile 中，通过管理器安装/启停、Native 工具输出、增量重建和宿主重启恢复。真实模型叙事、PTC 外层结果和提供者 token 对照仍待验收；不将宿主冒烟冒充整体验收。
 
 2026-11-25 新增 DSH 回溯绑定。界面从有聊天位置的保存点恢复时，由服务端分叉聊天，并在打开前把新会话绑定到新游戏槽。绑定保存在与存档事件分开的 `save/session-bindings/`。工具按 DSH 提供的当前会话身份核对模式与槽位。第一次使用、宿主重启，或检测到 DSH 的 `compaction/summary`、`compaction/prune` 后，先调用已绑定槽的 `trpg_save load`。响应同时带完整状态和内部 `gmRecovery`（核心和当前章节）。恢复前，工具拒绝继续执行。仅恢复游戏状态的旧保存点、历史未绑定聊天及独立运行时仍可显式选槽。
 
@@ -104,3 +104,33 @@ trpg_rules已拆至engine/rule-reference.js，仅构造选中的建卡/检定/�
 ### 专题子节读取与标题维护
 
 现支持 abyss/leyline/history/natlan/moon/narzissenkreuz/encounters 专题，catalog返回稳定sectionId及parent。实机相遇条款随chapter返回，也可单读 encounters。父分区仍逐字覆盖源文档，子节是父内容的读取视图，不重复拼入全文。gm顶层#、mainline的##增删改名或重排必须同步manifest。已注册###变更同步子节定义并运行guidance-loading测试。完整验收项见round-two-acceptance-checklist。
+
+## 6. 可度量验收矩阵（2026-11-30）
+
+版本以 package.json.version 为唯一对外来源。规则版本与存档格式只表示兼容协议。验证报告必须记录 hostVersion、packageVersion、contentHash、transport、是否请求模型；本次未请求模型，providerTokens=null。外部目录的 L4/L5 等级由其维护者定义和采集，本项目不代替其授予等级。
+
+| 编号 | 测法与通过门槛 | 当前证据/状态 |
+|---|---|---|
+| I01 管理器入口 | 真实 PluginManager.inspect 返回 accepted/bundle:true，installBundle 返回 applied；列表启用、版本正确且无 not-bundle | 0.0.3 正式 npm 包与 0.2.0 源码均通过；宿主0.2.0-rc.2 |
+| I02 生命周期 | 19个工具实际注册；停用后工具消失，启用后恢复；不操作真实游玩档 | 0.2.0 源码通过 |
+| C01 分层预算 | 相同起点 full/staged 的宿主 Native content 字符数之比≤50% | 17,291/78,023=22.16%，通过；不是token比例 |
+| C02 长团预算 | 35段固定叙事后，常规模型输出字符数≤完整原值的1/3；本次增量不重复首段旧叙事 | 独立基准2,167/19,171=11.30%；真实宿主短新段夹具3.84%，分别通过，两个夹具不混算 |
+| C03 恢复一致性 | 逐笔应用35段delta，全部与value.state深相等；完整load和宿主重启后load与重建结果完全一致 | 源码自动检查与真实宿主通过，差异数0 |
+| C04 规则补读 | 人物/调查/战斗/恢复前按guidancePlan补读；同一有效规则可复用；压缩后先load及core/chapter，不错用旧槽 | 绑定/压缩自动回归已覆盖；真实模型行为及真实compaction回合待验收 |
+| T01 提供者用量 | 按下述成对实验记录每轮真实usage及P50/P95，不以JSON长度换算token | 待验收，数值null |
+| T02 PTC外层 | 实际run_code消费原始value后，记录它最终返回给模型的content；同事实、资源、骰点和恢复信息不丢失 | 待验收；不能拿Native结果代替 |
+| N01 叙事与UI | 固定玩家自然输入下，保留调查答案、玩家选择、NPC行动和公开结算；截图核对骰卡及保存面板 | 真实模型与Desktop可视UI待验收 |
+
+复现不读取玩家profile、聊天和模型凭据：
+
+- 在插件目录执行 npm run context:bench -- --output <报告JSON路径>。不请求模型；预算或重建断言不满足即非零退出。
+- 执行 npm run dsh:host-check -- --dsh-root <已安装的@deepseek-ai/dsh包目录> --spec <npm精确版本或本地TGZ> --expect-version <精确版本> --output <报告JSON路径>。它在OS临时目录新建独立DSH_HOME/TRPG_ROOT，关闭浏览器自动打开和遥测，用真实宿主管理器安装及启停，不调用demo，不请求模型，结束移除自身临时目录。输出42次工具调用的字符/字节计数和null token，记录宿主重启结果。
+- 来源报告见 docs/tests/host-acceptance-v0.2.0.json 和 context-budget-v0.2.0.json。源码链接验证与正式TGZ验证应分别保留，发布前再对实际TGZ运行一次。
+
+### 提供者用量A/B实验（尚未执行，不代表性能承诺）
+
+1. 固定宿主、插件指纹、模型/提供者、规则、开局快照、玩家输入脚本与输出上限。A使用full开场及完整工具视图；B使用staged及model视图。各跑3组成对的新会话，每组至少10轮，涵盖建卡、调查、战斗、结算、一次明确恢复；不要在正常玩家对白中夹带检查指令。
+2. 冷缓存和热缓存分别成组，不混算。逐轮登记provider usage的inputTokens/outputTokens/cacheReadTokens/cacheWriteTokens及模型调用数，注明提供者输入计数是否含缓存；不能将不明口径直接相加。未报告字段为null。会话总usage不是某个工具结果的token数；只有提供者分项计数或该模型的可验证分词器才能给工具结果填写token范围。
+3. 汇总每组及总体的P50/P95、最小/最大值，并同时保留每轮字符/字节长度。拟定优化门槛：同一缓存组输入token中位数至少下降20%，P95不增加超过10%；若未达到则优化效果不通过，不调整阈值追认。本门槛是验收目标，当前无实际结果。
+4. 每对用例核对角色属性/标签、HP/能量/库存、同行状态、事实/线程、骰点结果与最终revision；差异数必须0。叙事必须回答相同关键问题、保留选择和NPC实际行动；不得靠缩短成敷衍短句换取token达标。
+5. Native与PTC分别记录；PTC必须观察外层run_code实际返回的模型可见content，不能把原始value和render的长度相加。任何缺少usage、模型信息或最终外层结果的组标为未验收，不填0或凭估计宣布节省。

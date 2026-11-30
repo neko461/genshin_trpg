@@ -1,8 +1,14 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import assert from 'node:assert/strict'
+import { parseArgs } from 'node:util'
 import { createTools } from '../lib/tools.js'
 import { Runtime } from '../engine/runtime.js'
+import { releaseInfo } from '../engine/version.js'
+import { applyStateDelta, wireState } from '../engine/state-delta.js'
+
+const { values } = parseArgs({ options: { output: { type: 'string' } } })
 
 // Isolated fixture only. Never read, advance or overwrite the user's game slots.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'trpg-context-benchmark-'))
@@ -20,10 +26,14 @@ try {
   const char = tools.find(tool => tool.name === 'trpg_char')
   const fullOpening = char.execute({ ...args, input: { ...args.input, profile: 'full' } })
   const stagedOpening = char.execute(args)
-  call('trpg_save', { op: 'demo' })
+  let reconstructed = wireState(call('trpg_save', { op: 'demo' }).state)
   const fresh = measure('trpg_save', call('trpg_save', { op: 'load' }))
   let narrative
-  for (let i = 0; i < 35; i++) narrative = call('trpg_narrate', { text: `第${i + 1}次记录：` + '林川观察街口的风向，收起纸笔，继续沿城墙前往骑士团。'.repeat(20) })
+  for (let i = 0; i < 35; i++) {
+    narrative = call('trpg_narrate', { text: `第${i + 1}次记录：` + '林川观察街口的风向，收起纸笔，继续沿城墙前往骑士团。'.repeat(20) })
+    reconstructed = applyStateDelta(reconstructed, JSON.parse(rendered('trpg_narrate', narrative)).delta)
+    assert.deepEqual(reconstructed, wireState(narrative.state))
+  }
   const narrate = measure('trpg_narrate', narrative)
   call('trpg_scene', { op: 'open', goal: '保护通道', location: '城外' })
   const start = call('trpg_combat', { op: 'start', enemies: [{ template: '丘丘暴徒' }] })
@@ -38,10 +48,19 @@ try {
     battle.push(measure(tool, result))
     state = result.state
   }
-  console.log(JSON.stringify({ unit: 'JavaScript string characters, not model tokens',
+  const openingRatio = JSON.stringify(stagedOpening).length / JSON.stringify(fullOpening).length
+  const longNarrateRatio = narrate.modelChars / narrate.completeCompactChars
+  assert(openingRatio <= 0.5, '分层开场字符预算超过完整开场50%')
+  assert(longNarrateRatio <= 1 / 3, '长团常规叙事字符预算超过完整状态1/3')
+  const report = { format: 'trpg-context-acceptance-v1', release: releaseInfo(),
+    unit: 'JavaScript string characters, not model tokens', providerTokens: null,
+    checks: { stagedOpeningAtMostHalf: true, longNarrateAtMostThird: true, exactDeltaReconstruction: true },
+    openingRatio, longNarrateRatio,
     opening: { fullChars: JSON.stringify(fullOpening).length, stagedChars: JSON.stringify(stagedOpening).length },
     freshLoad: fresh, longNarrate: narrate, battleCalls: battle.length,
     battleTotal: battle.reduce((sum, item) => ({ completeCompactChars: sum.completeCompactChars + item.completeCompactChars, modelChars: sum.modelChars + item.modelChars }), { completeCompactChars: 0, modelChars: 0 }),
     finalBattle: battle.at(-1),
-  }, null, 2))
+  }
+  if (values.output) fs.writeFileSync(path.resolve(values.output), JSON.stringify(report, null, 2) + '\n')
+  console.log(JSON.stringify(report, null, 2))
 } finally { fs.rmSync(root, { recursive: true, force: true }) }

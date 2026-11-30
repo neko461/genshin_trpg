@@ -11,15 +11,21 @@ import { PACKAGE_VERSION, RULES_VERSION, SAVE_SCHEMA_VERSION, releaseInfo } from
 import { Journal } from '../engine/journal.js'
 import { createCheckpoint, branchCheckpoint } from '../engine/checkpoints.js'
 
-test('插件、运行时与新发布目标统一标记为 v0.02', () => {
+test('插件、运行时与发布目标以package.version为唯一对外版本', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   const release = fs.readFileSync(new URL('../scripts/release.mjs', import.meta.url), 'utf8')
-  assert.equal(VERSION, 'genshin_trpg_v0.02')
+  assert.equal(VERSION, `${pkg.name}@${pkg.version}`)
+  assert.equal(releaseInfo().productVersion, pkg.version)
+  assert.equal('productVersion' in pkg.trpg, false)
   assert.equal(PACKAGE_VERSION, pkg.version)
   assert.equal(RULES_VERSION, pkg.trpg.rulesVersion)
   assert.equal(SAVE_SCHEMA_VERSION, pkg.trpg.saveSchemaVersion)
   assert.equal(pkg.name, 'genshin_trpg')
   assert.equal(pluginName, pkg.name)
+  assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
+  assert(pkg.files.includes('cordis.patch.yml'), 'npm打包必须包含bundle入口')
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '>=0.2.0-rc.2 <0.3.0')
+  assert.equal(pkg.engines.node, '>=22')
   assert.equal(pkg.repository.url, 'git+https://github.com/neko461/genshin_trpg.git')
   const patch = fs.readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')
   const client = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
@@ -27,7 +33,7 @@ test('插件、运行时与新发布目标统一标记为 v0.02', () => {
   assert.match(patch, /name: genshin_trpg/)
   assert.match(client, /id: 'genshin_trpg'/)
   assert.match(client, /localStorage.getItem\(`dsh-trpg-slot-\$\{sessionId\}`\)/, '仍能读取旧插件已记住的槽位')
-  assert.match(pkg.description, /genshin_trpg_v0\.02/)
+  assert.match(pkg.description, /DSH GM/)
   assert.match(release, /pkg.name.*pkg.version/)
   assert.match(release, /HEAD:code\/dsh-trpg\/package.json/)
   assert.match(release, /packed.files/)

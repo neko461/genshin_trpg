@@ -13,7 +13,7 @@
 - [现行] [世界观与历史脉络](../world_setting/world_setting.md)：原生龙族、古文明遗迹、灾变后果与史料使用边界；三月及地脉详设另见对应专节。
 - [现行] [同伴与高阶角色战斗介入机制](rules/companion-and-high-tier-combat-intervention.md)：普通临时同伴的能力生成，以及七神/顶级战力的有限介入；注明当前引擎边界。
 - [历史变更记录] [当前修改记录-v0.02](changelog/change-log-v0.02.md)
-- [历史变更记录] [主持规范补充-2026-10-18](changelog/gm-guidance-addendum-2026-10-18.md)：v0.02发布后的工作区修订，尚未并入发布包。
+- [历史变更记录] [主持规范补充-2026-10-18](changelog/gm-guidance-addendum-2026-10-18.md)：v0.02之后的历史修订；当前发布状态见根README。
 - [历史变更记录] [历史修改记录-v0.01](changelog/change-log-v0.01.md)
 - [验收清单·不代表通过] [第二轮验收清单](tests/round-two-acceptance-checklist.md)
 - [设计稿·未实现] [多人联机平台与房间同步方案](design/multiplayer-room-platform-plan.md)：网页/PWA玩家端、统一房间状态、GM接入、断线恢复与共同存档；建议稿，尚未实现。

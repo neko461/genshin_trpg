@@ -1,4 +1,4 @@
-# genshin_trpg v0.02 版本说明
+# genshin_trpg 历史 v0.02 系列版本说明
 
 2026-11-30 同步发布genshin_trpg@0.0.3，GitHub Release标签v0.0.3，产品系列仍为v0.02。npm与完整ZIP从同一次提交构建，包含相同运行内容指纹与RELEASE.json，ZIP另含逐文件MANIFEST.json。此次汇总此前自定义元素、地区角色相遇/临时同行、回溯会话绑定与Desktop存档路由等更新，加入版本查询、旧档兼容识别及混装检测。完整回归258项通过；规则0.02、存档格式0.01，旧档不重写。
 
@@ -35,3 +35,5 @@
 ## npm发布核验
 
 账号neko461，版本0.0.2，latest=0.0.2；注册表实际下载tarball与已测试文件一致，SHA1=3fe250fb5a036eb035225fe4d0cfa34a7fab398c。安装命令：dsh plugin --profile web add genshin_trpg@0.0.2。
+
+当前发布身份已改为package.json.version统一的0.2.0，见根README；本文件保留0.0.2/0.0.3及旧v0.02系列的历史说明，不作为现行安装版本来源。

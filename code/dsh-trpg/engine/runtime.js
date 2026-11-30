@@ -283,7 +283,7 @@ export class Runtime {
         } else throw new Error('未知角色操作')
       } else if (tool === 'trpg_roll') {
         const expr = nonempty(input.expr, '骰式', 40)
-        need(/^(?:[1-9]|[1-9]\d)?d6(?:[+-]\d{1,2})?$/.test(expr), 'v0.01 通用骰只支持 1–99 个 d6 及整数修正')
+        need(/^(?:[1-9]|[1-9]\d)?d6(?:[+-]\d{1,2})?$/.test(expr), '通用骰只支持 1–99 个 d6 及整数修正')
         result = { roll: rollExpression(expr, this.rng.d6), purpose: nonempty(input.purpose ?? '通用判定', '用途') }
       } else if (tool === 'trpg_scene' || tool === 'trpg_check') {
         result = this.scene(s, { ...input, op: tool === 'trpg_check' ? 'check' : input.op })

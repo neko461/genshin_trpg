@@ -1,12 +1,11 @@
 {
   "name": "genshin_trpg",
-  "version": "0.0.3",
+  "version": "0.2.0",
   "trpg": {
-    "productVersion": "0.02",
     "rulesVersion": "0.02",
     "saveSchemaVersion": "0.01"
   },
-  "description": "genshin_trpg_v0.02：本地跑团与 DSH AI GM 工具，共用持久化规则运行时",
+  "description": "原神同人自由对话跑团：DSH GM 插件与持久化规则引擎",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -41,7 +40,8 @@
     "usage:report": "node scripts/usage-report.mjs",
     "context:bench": "node scripts/context-benchmark.mjs",
     "characters:build": "node scripts/build-characters.mjs",
-    "enemies:build": "node scripts/build-enemies.mjs"
+    "enemies:build": "node scripts/build-enemies.mjs",
+    "dsh:host-check": "node scripts/dsh-host-check.mjs"
   },
   "dsh": {
     "bundle": {
@@ -58,7 +58,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "*"
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 <0.3.0"
   },
   "license": "MIT",
   "engines": {
@@ -77,5 +77,13 @@
   "homepage": "https://github.com/neko461/genshin_trpg",
   "bugs": {
     "url": "https://github.com/neko461/genshin_trpg/issues"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-tools": "0.2.0-rc.2"
   }
 }

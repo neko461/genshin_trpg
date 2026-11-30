@@ -1,0 +1,363 @@
+{
+  "format": "trpg-host-acceptance-v1",
+  "testedAt": "2026-11-30T15:16:42.624Z",
+  "hostVersion": "0.2.0-rc.2",
+  "packageVersion": "0.2.0",
+  "transport": "native",
+  "modelInvoked": false,
+  "providerTokens": null,
+  "checks": {
+    "peerBoundary": true,
+    "managerInspect": true,
+    "managerInstallAndActivate": true,
+    "toolsRegistered": 19,
+    "disableEnable": true,
+    "readOnlyVersion": true,
+    "stagedOpeningBudget": true,
+    "nativeContentDeltaAndBudget": true,
+    "fullLoadMatchesDeltas": true,
+    "hostRestartRestore": true
+  },
+  "samples": [
+    {
+      "tool": "trpg_save",
+      "op": "version",
+      "rawChars": 215,
+      "contentChars": 215,
+      "contentBytes": 215,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_char",
+      "op": "opening",
+      "rawChars": 78023,
+      "contentChars": 78023,
+      "contentBytes": 208060,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_char",
+      "op": "opening",
+      "rawChars": 17291,
+      "contentChars": 17291,
+      "contentBytes": 45011,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_save",
+      "op": "new",
+      "rawChars": 553,
+      "contentChars": 553,
+      "contentBytes": 592,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 2674,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 3313,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 3952,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 4591,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 5230,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 5869,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 6508,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 7147,
+      "contentChars": 1920,
+      "contentBytes": 4549,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 7790,
+      "contentChars": 1924,
+      "contentBytes": 4553,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 8430,
+      "contentChars": 1925,
+      "contentBytes": 4554,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 9073,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 9713,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 10353,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 10993,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 11633,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 12273,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 12913,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 13553,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 14193,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 14833,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 15473,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 16113,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 16753,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 17393,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 18033,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 18673,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 19313,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 19953,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 20593,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21233,
+      "contentChars": 1928,
+      "contentBytes": 4557,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21304,
+      "contentChars": 1998,
+      "contentBytes": 4627,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21305,
+      "contentChars": 1998,
+      "contentBytes": 4627,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21306,
+      "contentChars": 1998,
+      "contentBytes": 4627,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21307,
+      "contentChars": 1998,
+      "contentBytes": 4627,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 21308,
+      "contentChars": 1998,
+      "contentBytes": 4627,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_narrate",
+      "op": null,
+      "rawChars": 19431,
+      "contentChars": 746,
+      "contentBytes": 879,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_save",
+      "op": "load",
+      "rawChars": 21108,
+      "contentChars": 21108,
+      "contentBytes": 58023,
+      "providerTokens": null
+    },
+    {
+      "tool": "trpg_save",
+      "op": "load",
+      "rawChars": 21108,
+      "contentChars": 21108,
+      "contentBytes": 58023,
+      "providerTokens": null
+    }
+  ],
+  "contentHash": "3b24a78eb794fbab40cecd64b184085873a3a98b4cb871b440aca1ec5e9ac734",
+  "openingRatio": 0.22161413942042732,
+  "longNarrateRatio": 0.03839225979105553,
+  "passed": true
+}
