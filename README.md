@@ -2,9 +2,9 @@
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**GitHub 下载更新于 2026-11-15。** 源码和完整 ZIP 包含无神之眼角色的自定义元素战斗、最新主持指引和小地图修复。产品标识为 `genshin_trpg_v0.02`。
+**GitHub 下载更新于 2026-11-30。** 源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。产品标识为 `genshin_trpg_v0.02`。
 
-- [下载 2026-11-15 完整 v0.02 发布包](https://github.com/neko461/genshin_trpg/raw/refs/heads/main/releases/genshin_trpg_v0.02-20261115.zip)
+- [下载 2026-11-30 完整 v0.02 发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.02-20261130/genshin_trpg_v0.02-20261130.zip)
 - [版本说明](docs/guides/release-notes-v0.02.md) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
 
 ## v0.02 新增与完善
@@ -59,7 +59,7 @@
 dsh plugin --profile web add genshin_trpg@0.0.2
 ```
 
-安装后按宿主提示重载或重启。npm 上的 `0.0.2` 对应 2026-10-28 发布。要使用本页所列的 2026-11-15 更新，请下载上方 ZIP 或克隆仓库，再按下方源码方式挂载插件。
+安装后按宿主提示重载或重启。npm 上的 `0.0.2` 对应 2026-10-28 发布。要使用本页所列的 2026-11-30 更新，请下载上方 ZIP 或克隆仓库，再按下方源码方式挂载插件。
 
 ### 从源码安装
 
@@ -82,7 +82,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 
 ## 验证与当前边界
 
-- 当前源码自动回归 **252 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
+- 当前源码自动回归 **254 项通过**。发布包含 `MANIFEST.json`，可逐文件核对 SHA-256。
 - 模型主持质量、压缩后恢复、分层资料调用及真实 token 节省仍需持续实机验收；自动测试通过不代表所有剧情与长期平衡均已验收。
 - 已有多人角色结算，不等于已经实现互联网房间。服务器、MySQL 和公共联机平台目前是[可选联机方案](docs/design/multiplayer-room-platform-plan.md)，**本地单人无需云服务器或云数据库**。
 - `launch-first-test.cmd` 与 17891 页面是固定开发验证台，不是实时 AI 主持入口。

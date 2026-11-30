@@ -2,6 +2,8 @@
 
 状态：2026-10-28已实现，DSH实机叙事与实际用量对照待验收。
 
+2026-11-25 新增 DSH 回溯绑定。界面从有聊天位置的保存点恢复时，由服务端分叉聊天，并在打开前把新会话绑定到新游戏槽。绑定保存在与存档事件分开的 `save/session-bindings/`。工具按 DSH 提供的当前会话身份核对模式与槽位。第一次使用、宿主重启，或检测到 DSH 的 `compaction/summary`、`compaction/prune` 后，先调用已绑定槽的 `trpg_save load`。响应同时带完整状态和内部 `gmRecovery`（核心和当前章节）。恢复前，工具拒绝继续执行。仅恢复游戏状态的旧保存点、历史未绑定聊天及独立运行时仍可显式选槽。
+
 ## 1. 工具原值与模型正文
 
 Runtime、HTTP接口和Journal继续提供完整公开状态。DSH原始工具value保留完整状态；其output.render给常规模型上下文提供较短JSON。这里约束的是工具资料长度，玩家看到的剧情仍遵守原来的叙事篇幅要求。
@@ -101,4 +103,4 @@ trpg_rules已拆至engine/rule-reference.js，仅构造选中的建卡/检定/�
 
 ### 专题子节读取与标题维护
 
-现支持 abyss/leyline/history/natlan/moon/narzissenkreuz 六个topic；catalog返回稳定sectionId及parent。父分区仍逐字覆盖源文档，子节是父内容的读取视图，不重复拼入全文。gm顶层#、mainline的##增删改名或重排必须同步manifest；已注册###变更同步子节定义并运行guidance-loading测试。完整验收项见round-two-acceptance-checklist。
+现支持 abyss/leyline/history/natlan/moon/narzissenkreuz/encounters 专题，catalog返回稳定sectionId及parent。实机相遇条款随chapter返回，也可单读 encounters。父分区仍逐字覆盖源文档，子节是父内容的读取视图，不重复拼入全文。gm顶层#、mainline的##增删改名或重排必须同步manifest。已注册###变更同步子节定义并运行guidance-loading测试。完整验收项见round-two-acceptance-checklist。

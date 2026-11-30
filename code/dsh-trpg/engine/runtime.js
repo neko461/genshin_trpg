@@ -173,7 +173,14 @@ export class Runtime {
     if (tool === 'trpg_gear' && input.op === 'catalog') return { weapons: listWeapons(), sets: ARTIFACT_SETS }
     if (tool === 'trpg_item' && input.op === 'list') { const s = journal.load(); return { supplies: s.supplies, inventory: s.inventory } }
     if (tool === 'trpg_char' && input.op === 'list') return { characters: journal.load().characters }
-    if (tool === 'trpg_party' && input.op === 'status') { const s = journal.load(); return { traveler: travelerStatus(s), present: presentCharacters(s).map(a => a.id) } }
+    if (tool === 'trpg_party' && input.op === 'status') {
+      const s = journal.load()
+      return {
+        traveler: travelerStatus(s),
+        present: presentCharacters(s).map(a => a.id),
+        guest: s.scene?.closed ? null : s.scene?.guest ?? null,
+      }
+    }
     if (tool === 'trpg_char' && input.op === 'get') return { actor: actorOf(journal.load(), input.id) }
     if (tool === 'trpg_state' && input.op === 'get') return { state: publicState(journal.load()) }
     if (tool === 'trpg_state' && input.op === 'honors') {
@@ -363,6 +370,8 @@ export class Runtime {
     }
     if (input.op === 'close') {
       const result = closeScene(scene, { summary: nonempty(input.summary ?? scene.goal, '场景总结') })
+      const departedGuest = scene.guest
+      delete scene.guest
       const meaningful = scene.progress || scene.hadBattle
       const recovery = []
       if (meaningful) for (const a of sceneCharacters(s)) {
@@ -371,7 +380,8 @@ export class Runtime {
         recovery.push({ actor: a.id, ...r, energy: a.state.elemental_energy })
       }
       s.support = null
-      return { ...result, energyRestored: Boolean(meaningful), recovery, note: meaningful ? '已实际结算场景恢复' : '纯空场景不产生恢复，避免拆场景刷资源' }
+      return { ...result, ...(departedGuest ? { departedGuest } : {}), energyRestored: Boolean(meaningful), recovery,
+        note: meaningful ? '已实际结算场景恢复' : '纯空场景不产生恢复，避免拆场景刷资源' }
     }
     throw new Error('未知场景操作')
   }
@@ -431,6 +441,27 @@ export class Runtime {
     return { recovery, supplies: s.supplies, day: s.world.day }
   }
   party(s, input) {
+    if (input.op === 'guestJoin' || input.op === 'guestLeave') {
+      outsideBattle(s)
+      const scene = activeScene(s)
+      if (input.op === 'guestLeave') {
+        need(scene.guest && scene.guest.id === input.npc, '该人物不是当前场景的临时队员')
+        const reason = nonempty(input.reason, '临时队员离队的现场依据')
+        const departedGuest = scene.guest
+        delete scene.guest
+        if (s.support?.id === departedGuest.id) s.support = null
+        return { guest: null, departedGuest, reason }
+      }
+      need(!scene.guest, '每场最多一位临时队员，须先处理现有队员的离队')
+      need(sceneCharacters(s).some(a => a.type === 'player'), '须有玩家角色实际在当前场景')
+      const id = safeId(input.npc, '临时队员资料 ID')
+      const { total } = characterProfiles({ op: 'search', id }, s.timeline.index)
+      need(total === 1, '未找到本章节可读取的角色资料')
+      const name = nonempty(input.name, '临时队员在现场使用的公开称呼', 80)
+      const reason = nonempty(input.reason, '临时入队的现场必要性和人物职责')
+      scene.guest = { id, name, reason }
+      return { guest: scene.guest }
+    }
     if (input.op === 'traveler') {
       outsideBattle(s); need(s.mode === 'solo', '旅行者同行状态仅用于单人档')
       nonempty(input.reason, '结识或同行变化的实际事件依据')

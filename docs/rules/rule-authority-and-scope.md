@@ -57,4 +57,4 @@
 
 首领“具名110/普通65”目前仅确认是对记录的误读，本次检索历史发布包 Markdown 未找到该分类原文，不列作已证实的旧包条款。
 
-宿主加载验收：重载前核对插件解析路径应指向本工作区code/dsh-trpg；同为0.0.2不能证明内容相同。重载后实调guidance topic:catalog应含六个专题子节，trpg_rules scope:recovery应含seriousInjury。缺少则仍可能使用旧进程或旧安装包，应先核实路径再验收，不能凭本地测试宣称宿主已更新。
+宿主加载验收：重载前核对插件解析路径应指向本工作区code/dsh-trpg。同为0.0.2不能证明内容相同。重载后实调guidance topic:catalog应含实机相遇的固定ID mainline.chapters.playable-encounter，trpg_rules scope:recovery应含seriousInjury。缺少时先核实进程和安装路径。

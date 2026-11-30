@@ -46,6 +46,7 @@ test('主线入口覆盖节奏/调查/自由行动，地区入口按站点隔离
   for (const station of STATIONS) {
     const chapter = JSON.stringify(readGuidance({ topic: 'chapter' }, { station, slot: 'new_case' }))
     assert.ok(chapter.includes(station))
+    assert.match(chapter, /较早的一次实质行动中安排至少一位/)
     if (station === '蒙德') {
       assert.match(chapter, /净化/)
       assert.match(chapter, /不依赖旅行者入队/)
@@ -72,6 +73,7 @@ test('DSH默认分层开场，完整接口仍兼容；阶段查询不会新建�
   assert.match(staged.gmInstructions, /两项有依据的优势/)
   assert.match(staged.gmInstructions, /公平裁定/)
   assert.match(staged.gmMainline, /净化/)
+  assert.match(staged.gmMainline, /地区行动中的实机角色相遇/)
   const selected = tool.execute({ ...base, input: { op: 'opening', startStation: '璃月' } })
   assert.match(selected.gmMainline, /请仙典仪/)
   assert.doesNotMatch(selected.gmMainline, /特瓦林|芙宁娜/)
@@ -91,7 +93,8 @@ test('专题子节ID和topic经真实Runtime可读且不夹带相邻专题、不
   const runtime = new Runtime({ root })
   const children = guidanceSubsections()
   const catalog = readGuidance({ topic: 'catalog' })
-  assert.equal(children.length, 6)
+  assert.equal(children.length, 7)
+  assert.ok(children.some(child => child.topic === 'encounters' && child.id === 'mainline.chapters.playable-encounter'))
   for (const child of children) {
     assert.ok(catalog.sections.some(s => s.id === child.id && s.parent === child.parent))
     for (const selector of [{ topic: child.topic }, { sectionId: child.id }]) {

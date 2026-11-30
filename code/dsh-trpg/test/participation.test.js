@@ -38,6 +38,44 @@ test('新团不自动结识旅行者，主线调查和独行战斗不需要他',
   assert(f.read().world.threads.some(x => x.id === 'dragon_tracks'))
 })
 
+test('剧情需要时可直接登记临时队员，提前离队或关场时清除', t => {
+  const f = fixture(t)
+  const entry = { op: 'guestJoin', npc: 'mengde-003', name: '凯亚', reason: '骑士团必须亲自护送证人通过封锁哨' }
+  assert.throws(() => f.call('trpg_party', entry), /先打开/)
+  f.open()
+  assert.throws(() => f.call('trpg_party', { ...entry, npc: 'fengdan-002' }), /本章节可读取/)
+  assert.throws(() => f.call('trpg_party', { ...entry, reason: '' }), /现场必要性/)
+  const joined = f.call('trpg_party', entry)
+  assert.deepEqual(joined.guest, { id: entry.npc, name: entry.name, reason: entry.reason })
+  const current = () => f.call('trpg_party', { op: 'status' })
+  assert.deepEqual(current().guest, joined.guest)
+  assert.deepEqual(current().present, ['pc'])
+  assert.deepEqual(f.read().scene.members, ['pc'])
+  assert.equal(f.read().party.traveler.joined, false)
+  assert.throws(() => f.call('trpg_party', { ...entry, npc: 'mengde-004', name: '丽莎' }), /最多一位/)
+  assert.throws(() => f.call('trpg_party', { op: 'guestLeave', npc: 'mengde-004', reason: '护送完成' }), /不是当前场景/)
+  f.call('trpg_party', { op: 'guestLeave', npc: entry.npc, reason: '抵达哨站，双方分开' })
+  assert.equal(current().guest, null)
+  f.call('trpg_party', entry)
+  assert.equal(f.call('trpg_scene', { op: 'close' }).departedGuest.id, entry.npc)
+  assert.equal(current().guest, null)
+  f.open()
+  assert.equal(current().guest, null)
+})
+
+test('临时队员不变成战斗位，也不绕过信任支援条件', t => {
+  const f = fixture(t)
+  f.open()
+  const entry = { op: 'guestJoin', npc: 'mengde-003', name: '凯亚', reason: '负有护送证人的任务' }
+  f.call('trpg_party', entry)
+  assert.throws(() => f.call('trpg_party', { ...entry, op: 'support', actor: 'pc' }), /需要与该 NPC 达到信任/)
+  const battle = f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' }).battle
+  assert.deepEqual(battle.party.map(actor => actor.id), ['pc'])
+  assert.equal(battle.enemies[0].hp, 65)
+  assert.throws(() => f.call('trpg_party', { op: 'guestLeave', npc: entry.npc, reason: '护送完成' }), /战斗中/)
+  assert.equal(f.call('trpg_party', { op: 'status' }).guest.id, entry.npc)
+})
+
 test('结识不等于入队，同行须同意，暂离归队保留角色和关系', t => {
   const f = fixture(t); f.open()
   assert.throws(() => f.party('join', { playerConfirmed: true }), /须先实际结识/)

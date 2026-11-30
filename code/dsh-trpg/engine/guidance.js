@@ -48,7 +48,7 @@ function subsection(sections, id, heading) {
   return source.slice(start).split(/\r?\n#{1,3} /, 1)[0]
 }
 
-function chapterText(sections, station) {
+function chapterText(sections, station, playableEncounter) {
   const text = sections.find(section => section.id === 'mainline.chapters').text
   const row = text.split(/\r?\n/).find(line => line.startsWith(`| ${station}（`))
   if (!row) throw new Error('当前站点没有对应章节，请核对station')
@@ -58,7 +58,7 @@ function chapterText(sections, station) {
   const localRow = calls.split(/\r?\n/).find(line => line.startsWith(`| ${localStation} |`))
   if (!localRow) throw new Error('当前站点缺少地区称呼规范')
   const localCalls = `当地称号与民间称呼（仅GM候选，不是已获得清单）：以本档授予/接触及公开传播事实为准，优先当地日常叫法；组织头衔和个人昵称限于对应使用者，未知或未发生时不预发。${station === '回蒙德·风花节' ? '重访沿用蒙德已有称呼，不重新授衔。' : ''}\n| 地区 | 日常优先用法 | 限定称号与使用者 | 生效条件与禁用范围 |\n${localRow}`
-  const chapter = `${header ?? '| 地区 | 进入状态 | 参与方向 | 收束依据 |'}\n${row}\n\n${localCalls}`
+  const chapter = `${header ?? '| 地区 | 进入状态 | 参与方向 | 收束依据 |'}\n${row}\n\n${localCalls}\n\n${playableEncounter}`
   if (station === '纳塔') return `${chapter}\n\n${subsection(sections, 'mainline.chapters', '纳塔夜神之国、古名与还魂边界（2026-10-29）')}`
   if (station === '挪德卡莱') return `${chapter}\n\n${subsection(sections, 'mainline.chapters', '挪德卡莱人物出场与月之权能阶段（2026-10-29）')}`
   return station === '蒙德' ? `${chapter}\n\n${subsection(sections, 'mainline.chapters', '蒙德关键进程与原创调查的边界')}\n\n${subsection(sections, 'mainline.chapters', '不依赖旅行者入队的参与路径')}` : chapter
@@ -80,8 +80,11 @@ export function readGuidance(input, { slot, station = '蒙德' } = {}) {
       topics: ['core', 'mainline', 'chapter', 'mondstadt', 'continuity', 'writing', 'writing-full', 'geography', 'difficulty', 'companions', 'creation', 'legacy', ...children.map(s => s.topic).filter(Boolean)] }
   } else if (topic === 'core') selected = [{ id: 'core', text: fs.readFileSync(coreURL, 'utf8') }]
   else if (topic === 'mainline') selected = sections.filter(s => ['mainline.intro', 'mainline.causality', 'mainline.direction', 'mainline.play', 'mainline.growth'].includes(s.id))
-  else if (topic === 'chapter') selected = [{ id: `chapter.${station}`, text: chapterText(sections, station) }]
-  else if (topic === 'mondstadt') selected = [{ id: 'chapter.mondstadt', text: subsection(sections, 'mainline.chapters', '蒙德关键进程与原创调查的边界') }]
+  else if (topic === 'chapter') {
+    const encounter = children.find(section => section.id === 'mainline.chapters.playable-encounter')
+    if (!encounter) throw new Error('主持资料缺少实机角色相遇规则')
+    selected = [{ id: `chapter.${station}`, text: chapterText(sections, station, encounter.text) }]
+  } else if (topic === 'mondstadt') selected = [{ id: 'chapter.mondstadt', text: subsection(sections, 'mainline.chapters', '蒙德关键进程与原创调查的边界') }]
   else if (topic === 'continuity') selected = sections.filter(s => s.id === 'mainline.continuity')
   else if (children.some(s => s.topic === topic && topic)) selected = children.filter(s => s.topic === topic)
   else if (topic === 'writing') selected = [{ id: 'writing.check', text: subsection(sections, 'gm.hosting', '关键场景对话自检（后台执行）') }]

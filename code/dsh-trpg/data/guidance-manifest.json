@@ -121,6 +121,13 @@
     "topic": "history"
   },
   {
+    "id": "mainline.chapters.playable-encounter",
+    "source": "mainline",
+    "parent": "mainline.chapters",
+    "heading": "地区行动中的实机角色相遇",
+    "topic": "encounters"
+  },
+  {
     "id": "mainline.chapters.natlan",
     "source": "mainline",
     "parent": "mainline.chapters",

@@ -83,9 +83,6 @@ window.__ModuleLoader__.load({
     }
     let dshSessions
     let dshUiWorkspace
-    function getBranchConversation(result, checkpoints, selectedId) {
-      return result?.conversation ?? checkpoints.find(checkpoint => checkpoint.id === selectedId)?.conversation ?? null
-    }
     function latestConversationPosition(sessionId) {
       const entries = dshSessions?.binding(sessionId)?.eventSource.getSnapshot().entries ?? []
       const seqs = entries
@@ -110,7 +107,9 @@ window.__ModuleLoader__.load({
       const [confirmed, setConfirmed] = React.useState(false)
       const slotKey = `genshin_trpg-slot-${sessionId}`
       const request = async (body) => {
-        const response = await fetch('api/trpg-checkpoints', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        // The desktop shell uses a custom URL scheme. Resolve its route from the origin.
+        const endpoint = /^https?:$/.test(window.location.protocol) ? 'api/trpg-checkpoints' : '/api/trpg-checkpoints'
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
         const text = await response.text()
         let data
         try { data = JSON.parse(text) }
@@ -123,14 +122,21 @@ window.__ModuleLoader__.load({
         if (!response.ok || !data.ok) throw new Error(data.error ?? `存档操作失败（${response.status}）`)
         return data.result
       }
-      const refreshSlots = async (nextMode = mode) => {
-        const found = await request({ op: 'slots', mode: nextMode, slot: 'dsh_ui' })
+      const refreshSlots = async (nextMode = mode, useBoundMode = false) => {
+        const list = () => request({ op: 'slots', mode: nextMode, slot: 'dsh_ui', sessionId })
+        let found = await list()
+        if (useBoundMode && found.binding && found.binding.mode !== nextMode) {
+          nextMode = found.binding.mode
+          found = await list()
+          setMode(nextMode)
+        }
         setSlots(found.slots)
         const remembered = localStorage.getItem(slotKey) ?? localStorage.getItem(`dsh-trpg-slot-${sessionId}`)
-        const nextSlot = found.slots.includes(remembered) ? remembered : found.slots.length === 1 ? found.slots[0] : ''
+        const preferred = found.binding?.mode === nextMode ? found.binding.slot : remembered
+        const nextSlot = found.slots.includes(preferred) ? preferred : found.slots.length === 1 ? found.slots[0] : ''
         setSlot(nextSlot)
         if (nextSlot) localStorage.setItem(slotKey, nextSlot)
-        return nextSlot
+        return { mode: nextMode, slot: nextSlot }
       }
       const refreshCheckpoints = async (nextMode = mode, nextSlot = slot) => {
         if (!nextSlot) { setCheckpoints([]); setSelected(''); return [] }
@@ -142,8 +148,8 @@ window.__ModuleLoader__.load({
       const open = async (kind) => {
         setPanel(kind); setStatus(''); setConfirmed(false); setBusy(true)
         try {
-          const chosen = await refreshSlots(mode)
-          if (kind === 'load' && chosen) await refreshCheckpoints(mode, chosen)
+          const chosen = await refreshSlots(mode, true)
+          if (kind === 'load') await refreshCheckpoints(chosen.mode, chosen.slot)
           if (kind === 'save') {
             setName(''); setDescription('')
           } else setTargetSlot(`test_${Date.now().toString(36)}`)
@@ -154,7 +160,7 @@ window.__ModuleLoader__.load({
         setMode(nextMode); setBusy(true); setStatus('')
         try {
           const chosen = await refreshSlots(nextMode)
-          if (panel === 'load' && chosen) await refreshCheckpoints(nextMode, chosen)
+          if (panel === 'load') await refreshCheckpoints(chosen.mode, chosen.slot)
         } catch (error) { setStatus(error.message) }
         finally { setBusy(false) }
       }
@@ -169,7 +175,7 @@ window.__ModuleLoader__.load({
         setBusy(true); setStatus('正在保存当前进度…')
         try {
           const conversation = latestConversationPosition(sessionId)
-          const result = await request({ op: 'save', mode, slot, name, description, conversation })
+          const result = await request({ op: 'save', mode, slot, name, description, conversation, sessionId })
           const saved = result.checkpoint ?? result
           // Some host versions return only the checkpoint header from save;
           // reload the canonical entry so the UI gets progress and chat metadata.
@@ -187,32 +193,23 @@ window.__ModuleLoader__.load({
         if (!/^[a-zA-Z0-9_-]{1,48}$/.test(targetSlot)) { setStatus('新存档名须为 1–48 位字母、数字、下划线或短横线。'); return }
         setBusy(true); setStatus('正在创建回溯分支…')
         try {
-          const result = await request({ op: 'branch', mode, slot, checkpointId: selected, targetSlot, playerConfirmed: true })
-          // Older Host adapters may omit conversation from the branch response even
-          // though the checkpoint list already contains the saved DSH position.
-          const conversation = getBranchConversation(result, checkpoints, selected)
-          let chatBranched = false
+          const canOpenChat = typeof dshUiWorkspace?.openSession === 'function'
+          const result = await request({ op: 'branch', mode, slot, checkpointId: selected, targetSlot, playerConfirmed: true, openChat: canOpenChat })
           let status = `已创建游戏进度「${result.state.title}」的新存档 ${targetSlot}。\n${result.state.timeline.name} · ${result.state.world.location} · 第 ${result.state.world.day} 日 · 修订 ${result.source.revision}`
-          if (conversation && dshSessions?.fork && typeof dshUiWorkspace?.openSession === 'function') {
+          if (result.chatSessionId && canOpenChat) {
             try {
-              const childId = await dshSessions.fork({ sessionId: conversation.sessionId, atSeq: conversation.atSeq, increaseTitle: true })
-              localStorage.setItem(`genshin_trpg-slot-${childId}`, targetSlot)
-              chatBranched = true
-              dshUiWorkspace.openSession(childId)
-              status += `\n已从保存时的聊天位置创建并打开 DSH 对话分支（消息序号 ${conversation.atSeq}）。`
+              await dshUiWorkspace.openSession(result.chatSessionId)
+              status += '\n已打开绑定新槽位的 DSH 对话。'
             } catch (error) {
-              status += `\nDSH 对话分支创建失败：${error.message}。当前聊天仍使用原存档选择，原聊天和源存档均保留。`
+              status += `\n对话已创建并绑定，但打开失败：${error.message}。可从 DSH 会话列表打开新对话。`
             }
-          } else if (conversation) {
-            status += '\n回溯点已记录聊天位置，但当前 DSH 宿主没有提供可用的自动分支接口；游戏状态已恢复，原聊天仍保留。'
+          } else if (result.conversation || result.chatWarning) {
+            status += `\n本次只恢复了游戏状态。${result.chatWarning ? `聊天分支未就绪：${result.chatWarning}。` : ''}如需继续，请在新会话读取 ${mode}/${targetSlot}。`
           } else {
-            status += '\n该进度点没有可用的 DSH 会话位置，因此只创建了游戏状态回溯；当前聊天和存档选择保持不变。请先在 DSH 中从对应消息手动分支，再选择新存档继续。'
+            status += `\n该进度点没有聊天位置，只恢复了游戏状态。请在新会话读取 ${mode}/${targetSlot}。`
           }
           setStatus(status)
           setSlots(previous => [targetSlot, ...previous.filter(value => value !== targetSlot)])
-          if (chatBranched) {
-            setMode(mode); setSlot(targetSlot); setCheckpoints([]); setSelected('')
-          }
         } catch (error) { setStatus(error.message) }
         finally { setBusy(false) }
       }

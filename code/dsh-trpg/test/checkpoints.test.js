@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Runtime } from '../engine/runtime.js'
 import { branchCheckpoint, createCheckpoint, listCheckpoints } from '../engine/checkpoints.js'
+import { createSessionBindings } from '../lib/session-binding.js'
+import { createTools } from '../lib/tools.js'
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(process.cwd(), '.test-checkpoints-'))
@@ -69,21 +71,46 @@ test('回溯点保存并恢复DSH会话消息位置，旧格式仍可只恢复�
   assert.equal(invalid.conversation, null)
 })
 
-test('读取回溯点时接口漏返聊天位置会回退到已加载的存档列表', async () => {
-  const vm = await import('node:vm')
-  const client = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
-  const helper = client.match(/function getBranchConversation\(result, checkpoints, selectedId\) \{[\s\S]*?\n    \}/)?.[0]
-  assert(helper, '客户端应定义读取分支聊天位置的兼容回退')
-  assert.match(client, /inject: \['slots', 'sessions', 'uiWorkspace'\]/)
-  assert.match(client, /dshUiWorkspace\.openSession\(childId\)/)
-  const getBranchConversation = vm.runInNewContext(`${helper}; getBranchConversation`)
-  const savedPosition = { sessionId: 'dsh-session-test', atSeq: 1689 }
-  const checkpointList = [{ id: 'cp_saved', conversation: savedPosition }]
-
-  assert.deepEqual(getBranchConversation({ state: {} }, checkpointList, 'cp_saved'), savedPosition)
-  assert.deepEqual(
-    getBranchConversation({ conversation: { sessionId: 'newer-response', atSeq: 1700 } }, checkpointList, 'cp_saved'),
-    { sessionId: 'newer-response', atSeq: 1700 },
-  )
-  assert.equal(getBranchConversation({ state: {} }, checkpointList, 'missing'), null)
+test('DSH 回溯分支拒绝原槽，首次续玩和压缩后先读新槽', t => {
+  const f = fixture(t)
+  const point = createCheckpoint(f.root, 'solo', 'source', '绑定测试')
+  branchCheckpoint(f.root, 'solo', 'source', point.id, 'target')
+  const sourceJournal = f.runtime.journal('solo', 'source').file
+  const original = fs.readFileSync(sourceJournal)
+  const events = [{ type: 'compaction/summary' }, { type: 'session/end-seed' }]
+  const session = { id: 'child-chat', get seq() { return events.length }, eventAt: index => events[index] }
+  const bindTools = (sessionBindings) => {
+    const tools = createTools({ root: f.root, sessionBindings })
+    return (name, slot, input, mode = 'solo') => tools.find(tool => tool.name === name).execute(
+      { mode, slot, input }, { agent: { session } },
+    )
+  }
+  const bindings = createSessionBindings(f.root)
+  bindings.bind(session.id, 'solo', 'target')
+  assert.throws(() => bindings.bind(session.id, 'solo', 'source'), /EEXIST/)
+  assert.match(bindings.prompt(session), /slot:"target".*\n.*trpg_save/)
+  let call = bindTools(bindings)
+  const action = { op: 'set', location: '蒙德城', reason: '分支测试' }
+  assert.throws(() => call('trpg_state', 'source', action), /已绑定 solo\/target/)
+  assert.throws(() => call('trpg_state', 'target', action, 'multi'), /已绑定 solo\/target/)
+  assert.throws(() => call('trpg_state', 'target', action), /先调用 trpg_save load/)
+  const load = () => call('trpg_save', 'target', { op: 'load' })
+  const recovered = load()
+  assert.equal(recovered.state.slot, 'target')
+  assert.ok(recovered.gmRecovery.core.length)
+  assert.match(recovered.gmRecovery.chapter[0].id, /chapter\.蒙德/)
+  assert.ok(!load().gmRecovery)
+  call('trpg_state', 'target', action)
+  events.push({ type: 'compaction/start' })
+  assert.equal(call('trpg_state', 'target', { op: 'get' }).state.world.location, '蒙德城')
+  events.push({ type: 'compaction/summary' })
+  assert.throws(() => call('trpg_state', 'target', action), /先调用 trpg_save load/)
+  assert.ok(load().gmRecovery)
+  events.push({ type: 'compaction/prune' })
+  assert.throws(() => call('trpg_state', 'target', action), /先调用 trpg_save load/)
+  assert.ok(load().gmRecovery)
+  call = bindTools(createSessionBindings(f.root))
+  assert.throws(() => call('trpg_state', 'source', action), /已绑定 solo\/target/)
+  assert.throws(() => call('trpg_state', 'target', action), /先调用 trpg_save load/)
+  assert.deepEqual(fs.readFileSync(sourceJournal), original)
 })
