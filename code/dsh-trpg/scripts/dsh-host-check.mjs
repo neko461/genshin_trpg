@@ -55,7 +55,11 @@ try {
   await boot()
   const inspected = await ctx.pluginManager.inspect(spec, { registry: 'https://registry.npmjs.org' })
   assert.equal(inspected.status, 'accepted', JSON.stringify(inspected))
-  assert.equal(inspected.bundle, true)
+  // Registry manifests are known before installation. A local TGZ is deliberately
+  // unknown to inspect(); installBundle must validate its extracted manifest.
+  assert.notEqual(inspected.bundle, false)
+  if (inspected.kind === 'registry') assert.equal(inspected.bundle, true)
+  report.inspectBundleKnown = inspected.bundle === true
   report.checks.managerInspect = true
   const installed = await ctx.pluginManager.installBundle(spec, { registry: 'https://registry.npmjs.org', requestId: 'trpg-acceptance' })
   assert.equal(installed.application, 'applied', JSON.stringify(installed))

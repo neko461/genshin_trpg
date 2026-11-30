@@ -111,7 +111,7 @@ trpg_rules已拆至engine/rule-reference.js，仅构造选中的建卡/检定/�
 
 | 编号 | 测法与通过门槛 | 当前证据/状态 |
 |---|---|---|
-| I01 管理器入口 | 真实 PluginManager.inspect 返回 accepted/bundle:true，installBundle 返回 applied；列表启用、版本正确且无 not-bundle | 0.0.3 正式 npm 包与 0.2.0 源码均通过；宿主0.2.0-rc.2 |
+| I01 管理器入口 | 真实 PluginManager.inspect 接受目标（npm清单须bundle:true；本地TGZ预检可未知），installBundle解包后验证bundle并返回applied；列表启用、版本正确且无 not-bundle | 0.0.3 正式 npm 包与 0.2.0 源码均通过；宿主0.2.0-rc.2 |
 | I02 生命周期 | 19个工具实际注册；停用后工具消失，启用后恢复；不操作真实游玩档 | 0.2.0 源码通过 |
 | C01 分层预算 | 相同起点 full/staged 的宿主 Native content 字符数之比≤50% | 17,291/78,023=22.16%，通过；不是token比例 |
 | C02 长团预算 | 35段固定叙事后，常规模型输出字符数≤完整原值的1/3；本次增量不重复首段旧叙事 | 独立基准2,167/19,171=11.30%；真实宿主短新段夹具3.84%，分别通过，两个夹具不混算 |
