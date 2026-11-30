@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
 // Both channels come from one committed snapshot. Never package saves or a dirty tree.
-const root = fileURLToPath(new URL('../../..', import.meta.url))
+const root = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 const git = args => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, ...args], { cwd: root, maxBuffer: 32 * 1024 * 1024 })
 const selected = ['code/dsh-trpg', 'center_setting', 'character_setting', 'world_setting', 'light_rule', 'docs', 'README.md', 'launch-first-test.cmd', 'launch-trpg.cmd']
 git(['diff', '--exit-code', 'HEAD', '--', ...selected])
