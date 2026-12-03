@@ -1,28 +1,13 @@
 [
   {
-    "id": "gm.hosting",
+    "id": "gm.intro",
     "source": "gm",
     "heading": "原神同人跑团 · AI GM 系统提示词"
   },
   {
-    "id": "gm.writing-full",
+    "id": "gm.hosting",
     "source": "gm",
-    "heading": "跑团文本质量规范"
-  },
-  {
-    "id": "gm.geography",
-    "source": "gm",
-    "heading": "地理与地图规范"
-  },
-  {
-    "id": "gm.difficulty",
-    "source": "gm",
-    "heading": "难度与处境裁定规范"
-  },
-  {
-    "id": "gm.companions",
-    "source": "gm",
-    "heading": "旅行者同行与关系规范"
+    "heading": "⚠️ 绝对红线（最高优先级，违反即视为出戏）"
   },
   {
     "id": "mainline.intro",

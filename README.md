@@ -1,11 +1,20 @@
-# genshin_trpg · 0.2.0
+# genshin_trpg · 0.2.1
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**发布版本：`genshin_trpg@0.2.0`（2026-11-30）。** GitHub ZIP 与 npm 使用同一次提交的运行资料，具有相同内容指纹。源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。对外版本以 `package.json.version` 为准，运行时标识为 `genshin_trpg@0.2.0`。
+**发布版本：`genshin_trpg@0.2.1`（2026-12-03）。** GitHub ZIP 与待发布 npm 安装包由同一提交构建并核对内容指纹。源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。对外版本以 `package.json.version` 为准，运行时标识为 `genshin_trpg@0.2.1`。
 
-- [下载 0.2.0 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.2.0/genshin_trpg-0.2.0.zip)
+- [下载 0.2.1 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.2.1/genshin_trpg-0.2.1.zip)
 - [当前版本与验收](#核对版本与升级) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
+
+## 0.2.1 新增与修复
+
+- 战术分线、战斗中途援军与临时同伴数值卡，保留真实回合和资源结算。
+- 场景目标、后果与危机钟解耦，三次检定调整为软提示。
+- 修复 Desktop 跑团模式注册、骰子卡片播放及玩家投骰流程。
+- 每轮沉浸呈现契约、跑团工具权限校验、提示词热更新与旧工具历史折叠。
+- 更新角色、地区、敌怪和世界资料，角色正文按需读取。
+- 测试边界与已知问题见[0.2.1 发布说明](docs/guides/release-0.2.1.md)。
 
 ## 当前功能与改进
 
@@ -47,19 +56,23 @@
 
 2026-11-30 固定夹具中，分层开场从 78,023 降至 17,291 字符，长团一次叙事结算从 19,171 降至 2,167 字符。后续细则查询也会占用上下文，**字符降幅不等同于 token 或费用降幅**。
 
+## 工作区入口
+
+仓库根目录就是唯一现行工作区，不再另设版本号目录；插件实现保留在 `code/dsh-trpg`，npm包名为 `genshin_trpg`，版本只取自其 `package.json.version`。本机合并前的父目录旧工程完整保存在 `archive/legacy-parent-2026-12-01/`，不参与当前规则与默认启动。当前存档统一放在根目录 `save/`，同名旧档未覆盖现行进度。
+
 ## 安装与开始
 
-需要 Node.js 22+。声明的宿主范围为 DSH `>=0.2.0-rc.2 <0.3.0`；本轮真实宿主验收为 `0.2.0-rc.2`，其他 0.2 预览版仍需各自验证。**npm包 `genshin_trpg@0.2.0` 已公开发布**，同时提供完整项目源码与ZIP。
+需要 Node.js 22+。声明的宿主范围为 DSH `>=0.2.0-rc.2 <0.3.0`；本轮真实宿主验收为 `0.2.0-rc.2`，其他 0.2 预览版仍需各自验证。本次 GitHub 版本为 **0.2.1**，提供源码、ZIP 与 TGZ；npm 注册表当前仍为 **0.2.0**，本次未执行 npm 发布。
 
-### 从npm安装
+### 安装 0.2.1 与 npm 发布状态
 
-在 Web/Desktop 的官方插件管理器中输入 `genshin_trpg@0.2.0`，或运行：
+当前先下载本次 GitHub Release 的 TGZ，在插件管理器选择本地安装。以下 npm 命令仅在 0.2.1 发布到注册表后使用：
 
 ```text
-dsh plugin --profile web add genshin_trpg@0.2.0
+dsh plugin --profile web add genshin_trpg@0.2.1
 ```
 
-管理器与 CLI 均可安装，CLI 不是唯一入口。插件清单位于仓库的 `code/dsh-trpg/package.json`，资料仓库根目录本身不是 npm 包；从管理器安装请使用上面的 npm 精确版本。npm 与上方 ZIP 的当前包版本均为 `0.2.0`。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
+管理器与 CLI 均可安装，CLI 不是唯一入口。插件清单位于仓库的 `code/dsh-trpg/package.json`，资料仓库根目录本身不是 npm 包；从管理器安装请使用上面的 npm 精确版本。本次 TGZ 与上方 ZIP 内的包版本均为 `0.2.1`；注册表尚未更新。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
 
 ### 从源码安装
 
@@ -82,7 +95,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 
 ## 核对版本与升级
 
-- `package.json.version` 是唯一对外版本：npm、运行时、GitHub Release 标签、下载文件名均使用 `0.2.0`。旧文档的 v0.02 是历史系列称呼，不能代替实际安装版本。
+- `package.json.version` 是唯一对外版本：npm、运行时、GitHub Release 标签、下载文件名均使用 `0.2.1`。旧文档的 v0.02 是历史系列称呼，不能代替实际安装版本。
 - 规则版本 `0.02` 与存档格式 `0.01` 独立记录。修复程序不意味着必须升级存档格式。
 - 保存/读取面板显示实际加载的插件版本、规则版本和内容指纹。也可只读调用 `trpg_save`，参数 `mode:"solo",slot:"version_check",input:{op:"version"}`，无需创建存档；`trpg_rules` 的 `scope:"version"` 返回相同信息。
 - 新档记录创建包版本、规则版本及存档格式。旧档缺规则标记时明确提示兼容继续，保留原历史，不把旧档冒充新建档；未知格式或不匹配规则拒绝读写/回溯，需使用匹配版本或显式迁移。
@@ -110,7 +123,7 @@ DSH Desktop 可按宿主的本地插件安装方式链接 `code/dsh-trpg`。从�
 ```text
 npm test
 npm run dsh:check
-npm run dsh:host-check -- --dsh-root <已安装的DSH包目录> --spec genshin_trpg@0.2.0 --output <报告路径>
+npm run dsh:host-check -- --dsh-root <已安装的DSH包目录> --spec genshin_trpg@0.2.1 --output <报告路径>
 npm run doctor
 npm run characters:build
 npm run context:bench
@@ -123,3 +136,13 @@ npm run usage:report
 - [第二轮验收清单](docs/tests/round-two-acceptance-checklist.md)、[历史修改记录](docs/changelog/change-log-v0.01.md)
 
 实际存档位于 `save/slots`。用户资料、模型凭据、服务器连接清单、操作记忆与备份均保存在本机，排除在发布包与新的 Git 提交之外；开发者的本地记忆规则不会成为普通玩家的安装要求。
+
+## 跑团模式与沉浸呈现
+
+源码 bundle 已附带 `cordis.patch.yml` 预设（id=`trpg`）。安装或链接此版源码并重载后，在**新会话输入框上方的模式下拉**选择 **TRPG 跑团模式**；已有对话若不能换模式，可新建会话并读取原 slot，游戏进度无需删除。当前宿主无需另找“Agent 预设导入”页面。
+
+此预设不加载文件、命令、联网及子代理工具插件；后端另对该预设拒绝非本插件工具调用。DSH 的沙盒 PTC 传输 `run_code` 保留，内层调用仍接受校验。普通开发模式不受该限制。首次开团由 `trpg_char opening` 读取主持与主线资料，续档先 load，避免每轮重复塞入完整资料。
+
+游戏会话每轮通过 systemPrompt section 加入 `prompt/immersion-guard.md`，正文讲述场景与后果，真实数值在骰子卡片与工具结果中保留。玩家主动查询数值、建卡和规则答疑照常回答。文件修改可热更新；新增后端代码首次生效需重载插件。`order:0` 是宿主内的排列顺序，不是高于宿主政策的权限，也不能保证模型永不偏离。
+
+当前 DSH 0.2.0-rc.2 没有可直接注册的助手 Markdown 文本转换接口；本版**没有静默正则删字**。它会误删剧情，并让玩家看到的文本与模型历史不一致。保留原文、原生骰子卡与审计结果，后续若宿主提供正式呈现接口，再做可撤回的展示折叠。

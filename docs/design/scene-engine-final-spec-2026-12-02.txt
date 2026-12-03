@@ -1,0 +1,192 @@
+一、 scene.js 最终重构版
+这版解决了你提出的所有合理痛点，逻辑更加纯粹：
+
+javascript
+/**
+ * 剧情轮次（解耦最终版）。
+ * 核心哲学：骰子决定动作结果，GM 补充叙事后果；场景目标独立结算；危机钟有完整校验。
+ */
+
+import { check } from './dice.js'
+import { SCENE_CHECKS_PER_SCENE, SCENE_HELP_BONUS, SCENE_HELP_MAX } from './rules.js'
+
+export function openScene(input) {
+  if (typeof input?.goal !== 'string' || input.goal.trim() === '') {
+    throw new Error('openScene: 必须给出具体的 goal')
+  }
+  
+  // 强制校验并初始化危机钟
+  const clockMax = Number.isInteger(input.clockMax) && input.clockMax > 0 ? input.clockMax : 3
+  const clockCurrent = Number.isInteger(input.clockCurrent) && input.clockCurrent >= 0 ? input.clockCurrent : 0
+
+  return {
+    goal: input.goal.trim(),
+    location: input.location ?? '',
+    lead: input.lead ?? null,
+    helpers: [],
+    checks: [],
+    closed: false,
+    goalAchieved: false, // ★ 场景最终目标是否达成，由独立的动作/结算更新
+    consequences: [],    // ★ 附加后果
+    clock: {
+      name: input.clockName || '环境恶化',
+      max: clockMax,
+      current: Math.min(clockCurrent, clockMax),
+      triggeredEvents: [] // ★ 记录已触发的事件，防重复触发
+    }
+  }
+}
+
+export function sceneCheck(scene, input) {
+  if (scene.closed === true) throw new Error('sceneCheck: 这场戏已经结束了')
+  
+  // 兼容旧档
+  if (!scene.clock) {
+    scene.clock = { name: '环境恶化', max: 3, current: 0, triggeredEvents: [] }
+  }
+  if (!scene.consequences) scene.consequences = []
+
+  // ★ 修改：更温和的软提醒，不再催促结束
+  let warning = null
+  if (scene.checks.length >= SCENE_CHECKS_PER_SCENE.max) {
+    warning = `[提示] 本场已完成多次检定，请检查是否存在重复尝试。仅在已建立的耗时或风险条件触发时推进危机，否则可以继续。`
+  }
+
+  const helpCount = Array.isArray(input.helpers) ? input.helpers.length : (input.helpers ?? 0)
+  const help = helpBonus(helpCount)
+
+  const result = check(
+    {
+      attribute: input.attributeMod,
+      tag: input.tagMod ?? 0,
+      gear: input.gearMod ?? 0,
+      circumstance: (input.circumstance ?? 0) + help.effective,
+      difficulty: input.difficulty ?? 0,
+    },
+    input.d6Source,
+  )
+
+  const record = {
+    attribute: input.attribute,
+    purpose: input.purpose ?? '',
+    helpers: helpCount,
+    helpBonus: help.effective,
+    helpCapped: help.capped,
+    ...result,
+  }
+  scene.checks.push(record)
+
+  // ★ 严格保留骰子结果，不再允许 input.goalOutcome 覆盖
+  // 动作的成败只由 result.tier 决定，场景目标（goalAchieved）由 GM 在合适的时机通过其他工具或叙事单独结清
+
+  // 1. 收集 GM 补充的叙事后果
+  if (Array.isArray(input.consequences)) {
+    scene.consequences.push(...input.consequences)
+  }
+
+  // 2. 危机钟严谨推进
+  if (input.clockAdvance) {
+    const advance = Math.floor(Number(input.clockAdvance))
+    if (Number.isFinite(advance) && advance > 0) {
+      // 每次最多推进 1 格，防 AI 一次爆表
+      const effectiveAdvance = Math.min(advance, 1)
+      scene.clock.current = Math.min(scene.clock.max, scene.clock.current + effectiveAdvance)
+      
+      if (scene.clock.current >= scene.clock.max) {
+        warning = (warning ? warning + ' ' : '') + `【危机爆发】危机钟「${scene.clock.name}」已满！请立刻触发设定的阶段事件。`
+      }
+    }
+  }
+
+  return { check: record, warning, clock: scene.clock }
+}
+
+/**
+ * ★ 新增：非检定行为推进危机钟
+ */
+export function advanceClock(scene, amount = 1, reason = '时间流逝') {
+  if (!scene.clock) return null
+  const adv = Math.floor(Number(amount))
+  if (!Number.isFinite(adv) || adv <= 0) return null
+
+  scene.clock.current = Math.min(scene.clock.max, scene.clock.current + adv)
+  if (reason) scene.consequences.push(`[危机钟推进] ${reason}`)
+
+  let warning = null
+  if (scene.clock.current >= scene.clock.max) {
+    warning = `【危机爆发】危机钟「${scene.clock.name}」已满！请立刻触发设定的阶段事件。`
+  }
+  return { clock: scene.clock, warning }
+}
+
+export function closeScene(scene, input = {}) {
+  if (scene.closed === true) throw new Error('closeScene: 这场戏已经结束了')
+  scene.closed = true
+
+  // ★ 修复：把 finalConsequences 真正写回 scene
+  if (Array.isArray(input.consequences)) {
+    scene.consequences.push(...input.consequences)
+  }
+  
+  // 允许在关场时明确场景目标是否达成
+  if (typeof input.goalAchieved === 'boolean') {
+    scene.goalAchieved = input.goalAchieved
+  }
+
+  scene.summary = input.summary ?? ''
+
+  return {
+    goalAchieved: scene.goalAchieved,
+    consequences: scene.consequences,
+    recovery: '短休：每名角色恢复最大 HP 的 10%',
+    energyRestored: true,
+    checkCount: scene.checks.length,
+    clock: scene.clock,
+    summary: scene.summary
+  }
+}
+二、 runtime.js 无缝接入指南
+GPT 提醒得很对，你绝不能直接把 sceneCheck 裸结果返回给前端。你需要在 runtime.js 里做极小范围的适配：
+
+1. 寻找现有的场景检定入口（大概在 374 行附近）
+目前你的代码可能是这样的：
+
+javascript
+// 伪代码
+const record = checkActor(state, input) // 读取属性、判定重伤等
+state.scene.checks.push(record)
+return { check: record, ... } // 返回给前端
+修改为：
+
+javascript
+// 保留 checkActor 的前置校验，拿到由它计算好的 modifiers
+const modifiers = checkActor(state, input) // 不要删掉它，它负责读卡和资质校验
+
+// 把 modifiers 交给新的 sceneCheck
+const result = sceneCheck(state.scene, {
+  ...input,
+  attributeMod: modifiers.attribute,
+  tagMod: modifiers.tag,
+  gearMod: modifiers.gear,
+  difficulty: modifiers.difficulty,
+  circumstance: modifiers.circumstance
+})
+
+// 此时 result 已经包含 { check: record, warning, clock }
+return result; 
+(注意：如果你现有的 runtime 里 checkActor 直接返回了最终骰子，你需要把 checkActor 拆分成“计算修正值”和“投掷骰子”两步。)
+
+三、 gm-system.md 配合修正
+最后，把关于场景的交互指令改得更具导演弹性，把“过度防御”的绳子松一松：
+
+markdown
+## 二、场面引擎与行动裁定
+
+- **不强制阻断**：如果工具返回了“本场已完成多次检定”的 warning，这只是一个提示。只要玩家在尝试新的方法，你可以让他们继续掷骰；如果玩家在重复同样的动作，直接用环境变化（怪物逼近、NPC催促）打断他们，或者调用 `clockAdvance`。
+- **危机钟按因果推进**：不要盲目推进危机钟。只有发生以下情况时，才在 `check` 时传入 `clockAdvance: 1`，或调用非检定的 `advanceClock`：
+  - 检定失败或代价成功；
+  - 玩家故意制造了巨大声响、使用了显眼的元素力；
+  - 玩家在同一地方反复摸索，消耗了大量时间。
+  当返回“危机爆发”警告时，直接描写设定的阶段事件（如怪物撞开门、毒气弥漫），逼迫玩家应对。
+- **动作与目标分离**：不要试图在一次检定里解决整个场景。如果场景目标是“救人”，玩家掷骰成功撬开了门，这只代表“撬门动作”成功了。需要再通过后续的动作（如拉出人质）才在关场时传 `goalAchieved: true`。
+- **资源后果必须落库**：如果你在 `consequences` 里写了“消耗了一瓶药剂”，请必须同步调用 `trpg_item` 实际扣除库存。不要把叙事后果当成作弊器。

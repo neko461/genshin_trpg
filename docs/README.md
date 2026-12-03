@@ -1,3 +1,5 @@
+当前工作区：仓库根目录；不再使用 `v0.01/` 作为现行工程入口。旧父工程完整归档于 `archive/legacy-parent-2026-12-01/`，历史日志中的旧路径保留作为追溯信息。
+
 # 文档索引
 
 现行规则、使用说明和测试资料按目录分类。为减少跨平台路径问题，活动源码与发布资料的目录及文件名统一使用英文 ASCII 名称；历史归档、备份和游戏存档保留原样。历史设计保留原稿，不取代现行主线、时间轴与数值定稿。日期操作日志已收进memory/logs，历史提到的旧路径可用下表查找。
@@ -9,6 +11,7 @@
 - [现行] [主线规则](rules/mainline-rules.md)
 - [现行] [敌种与主线首领](../light_rule/enemy_setting.md)：独立外观、七位主线首领、官方参考入口及简化结算边界。
 - [现行] [数值定稿](rules/finalized-stat-rules-v1.0.md)
+- [定稿·已接入] [场景引擎最终原稿](design/scene-engine-final-spec-2026-12-02.txt)：用户原文完整保留；场景核心原样实现，适配现有投骰、工具与存档。
 - [现行] [时间轴](rules/timeline.md)
 - [现行] [世界观与历史脉络](../world_setting/world_setting.md)：原生龙族、古文明遗迹、灾变后果与史料使用边界；三月及地脉详设另见对应专节。
 - [现行] [同伴与高阶角色战斗介入机制](rules/companion-and-high-tier-combat-intervention.md)：普通临时同伴的能力生成，以及七神/顶级战力的有限介入；注明当前引擎边界。
@@ -106,6 +109,7 @@
 
 ### 代码与上下文优化
 
+- [现行] [代码规范](design/code-standards.md)：engine/lib/server 分层、提示词数据源与热更新、ASCII 标识与幂等、弹卡交互与测试约定（2026-12-01）。
 - [审查记录·非规则] [代码结构与Token开销审查（2026-10-28）](reviews/code-structure-and-token-audit-2026-10-28.md)
 
 - [实现协议·以代码核对] [模型上下文、主持资料分层与存档缓存协议](design/model-context-and-guidance-protocol.md)
@@ -129,3 +133,5 @@
 
 - [现行] [跨地区字段权威与来源](../character_setting/identity-index.json)：稳定身份、阶段状态、在地信息及知情范围分别处理。
 - [当前审查·非规则] [本轮缺口验收](reviews/rule-boundary-gap-followup-2026-10-30.md)：B5/B6/B8/W4/W8/W9与guidance分段结果。
+
+- [当前版本] [0.2.1 发布说明](guides/release-0.2.1.md)：变更、安装与验收边界。

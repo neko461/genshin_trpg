@@ -158,7 +158,7 @@ test('事务失败不写事件、不留锁、不损失补给', (t) => {
   assert(!fs.existsSync(path.join(f.root, 'save/slots/solo/case/.transaction.lock')))
 })
 
-test('场景跨进程保留检定；第4次被拒，关场实际恢复且不可重复', (t) => {
+test('场景跨进程保留检定；第4次软提示，关场实际恢复且不可重复', (t) => {
   const f = fixture(t)
   f.call('trpg_apply', { actor: 'pc', hp: -40, energy: -2, reason: '旅途消耗' })
   open(f)
@@ -166,10 +166,10 @@ test('场景跨进程保留检定；第4次被拒，关场实际恢复且不可�
   const helper = f.call('trpg_scene', { op: 'check', actor: 'pc', attribute: '交涉', helpers: ['traveler'] }).check.total
   assert.equal(helper, baseline + 1)
   f.call('trpg_check', { actor: 'pc', attribute: '交涉' })
-  assert.throws(() => f.call('trpg_check', { actor: 'pc' }), /最多三次/)
-  assert.equal(new Runtime({ root: f.root }).execute({ tool: 'trpg_save', mode: 'solo', slot: 'case', input: { op: 'load' } }).state.scene.checks.length, 3)
+  assert.match(f.call('trpg_check', { actor: 'pc' }).warning, /可以继续/)
+  assert.equal(new Runtime({ root: f.root }).execute({ tool: 'trpg_save', mode: 'solo', slot: 'case', input: { op: 'load' } }).state.scene.checks.length, 4)
   const result = f.call('trpg_scene', { op: 'close' })
-  assert.equal(result.checkCount, 3)
+  assert.equal(result.checkCount, 4)
   assert.equal(result.state.characters.pc.state.hp, 92)
   assert.equal(result.state.characters.pc.state.elemental_energy, 3)
   assert.throws(() => f.call('trpg_scene', { op: 'close' }))
@@ -280,12 +280,12 @@ test('四阶关系单步升级，背叛暂停支援；关系不提升剧透权�
   assert.throws(() => f.call('trpg_lore', { query: '钟离', spoilerMax: '隐藏' }))
 })
 
-test('party support允许已建立信任关系的新互动NPC，仍拒绝关系不足或同场重复登记', (t) => {
+test('party support按现场依据登记，无好感门槛，仍限制同场一名支援', (t) => {
   const f = fixture(t); open(f)
   for (let i = 0; i < 2; i++) f.call('trpg_relation', { op: 'raise', actor: 'pc', npc: 'mona', sourceId: `mona_relation_${i}`, reason: '共同调查并互相帮助' })
   const result = f.call('trpg_party', { op: 'support', actor: 'pc', npc: 'mona', name: '莫娜', reason: '她已在场，答应用占星结果协助判断敌人动向' })
   assert.deepEqual(result.support, { id: 'mona', name: '莫娜', reason: '她已在场，答应用占星结果协助判断敌人动向' })
-  assert.throws(() => f.call('trpg_party', { op: 'support', actor: 'pc', npc: 'charlotte', name: '夏洛蒂', reason: '在场协助' }), /达到信任或羁绊/)
+  assert.throws(() => f.call('trpg_party', { op: 'support', actor: 'pc', npc: 'charlotte', name: '夏洛蒂', reason: '在场协助' }), /每场只能一名 NPC 支援/)
   for (let i = 0; i < 2; i++) f.call('trpg_relation', { op: 'raise', actor: 'pc', npc: 'charlotte', sourceId: `charlotte_relation_${i}`, reason: '建立信任' })
   assert.throws(() => f.call('trpg_party', { op: 'support', actor: 'pc', npc: 'charlotte', name: '夏洛蒂', reason: '想更换支援者' }), /每场只能一名 NPC 支援/)
 })

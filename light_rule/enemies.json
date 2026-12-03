@@ -143,14 +143,17 @@
     {
       "id": "wild-hunt",
       "name": "狂猎幽徒",
+      "aliases": [
+        "荒野幽徒"
+      ],
       "kind": "family",
       "section": "regular",
       "parentId": null,
       "combatTemplate": "elite-anchor",
       "element": null,
-      "text": "原稿所描写的个体呈褪色的人形幽影：身体与衣物以黑、白等低饱和色调为主，头部所在的位置显出紫色火焰，与身体形成强烈反差。衣物保留近似人类穿着的轮廓，使它远看仿佛失去色彩的行人。紫焰和幽影是本条待核对的视觉草稿，不据此断定其生前身份，也不由外观自动推导它会无差别攻击所有其他生物。",
+      "text": "【视觉锚点】无头的幽魂，颈口燃着紫色邪火，漆黑身躯布满紫色裂纹，周身缠绕浓重迷雾。它飘忽不定，越过地形无声逼近，靠近时空气会变得阴冷发腥。\n【出场/压迫感叙事】没有脚步声。一团漆黑迷雾里亮起一簇诡异的紫色幽火。无头的幽灵“看”着你——即便它没有眼睛，你仍能感到那股彻骨的怨毒顺着脊背爬上来。",
       "reviewStatus": "user-draft",
-      "notes": "基于用户2026-10-29最新MD外观稿润色；保留辨识特征，补清句义并收窄全族绝对断言。不是全条目正史审核，不据外观新增数值能力。",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。",
       "sources": [
         {
           "title": "荒野幽徒（社区图鉴，仅核对对象背景，不据此确认全部颜色与行为草稿）",
@@ -472,11 +475,11 @@
       "kind": "enemy",
       "section": "additional",
       "parentId": null,
-      "combatTemplate": null,
+      "combatTemplate": "elite-core",
       "element": null,
-      "text": "",
-      "reviewStatus": "pending",
-      "notes": "从旧表提及名称拆出，名称/外观/阵营/机制均待用户核对；不继承其他条目外观，不自动套用模板。"
+      "text": "【视觉锚点】覆着厚重棕色装甲，独眼嵌在中央，背部长着飞行翼与能量炮。它抬臂横扫能扫塌半堵墙，独眼锁定后背部炮口会亮起危险的光。\n【出场/压迫感叙事】沉闷的机械启动音在废墟深处回荡。遗迹守卫缓缓转头，那只毫无感情的独眼锁住你的瞬间，背后的火炮发出高频嗡鸣，空气里浮起灼热的铁锈味。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
     },
     {
       "id": "land-cruiser",
@@ -609,6 +612,162 @@
           "url": "https://wiki.biligame.com/ys/%E6%84%9A%E4%BA%BA%E4%BC%97%E5%85%88%E9%81%A3%E9%98%9F%C2%B7%E5%B2%A9%E4%BD%BF%E6%B8%B8%E5%87%BB%E5%85%B5"
         }
       ]
+    },
+    {
+      "id": "howl-wolf-stalker",
+      "name": "嗥狼追猎者",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-ranged",
+      "element": "冰",
+      "text": "【视觉锚点】修长而带野性美感的躯体，冰蓝色鬃毛在风里翻卷；竖瞳里是食肉动物的冷酷。它手持一张巨大的骨质长弓，弓弦震响时，冰元素在箭簇上凝成锋利的霜刃。它惯于占据高处，伏击与远射都极稳。\n【出场/压迫感叙事】一声尖锐的狼嗥撕开林间的寂静。冰蓝色残影从树冠跃下，没有半句废话，骨弓已经拉满。寒意顺着弓弦漫开，四周的空气瞬间结出一层白霜，连呼吸都割嗓子。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "long-ear-raider",
+      "name": "长耳强袭者",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-melee",
+      "element": null,
+      "text": "【视觉锚点】披着破旧的红色斗篷，身躯苍白纤细；头顶一对青绿色长耳在暗处幽幽发光。它握着一把锋利巨大的银色双刃，斗篷一翻就失去轮廓。它靠环境藏身，凭夸张的弹跳在暗处发动致命突刺。\n【出场/压迫感叙事】你只听见斗篷猎猎作响，却看不清它的本体。苍白的影子在树干与岩石之间疯狂弹射，银色双刃在黑暗里划出一道又一道冷光，下一击随时会从你视线之外刺来。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "beast-strider-pair",
+      "name": "兽怪捷掠者",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-melee",
+      "element": null,
+      "text": "【视觉锚点】成对行动的猫狐型兽人，金橙色毛发在光下泛着细亮，竖瞳锐利；它们穿着精致的皮质战裙，手持长柄弯刀。五感极敏，惯于双人协同，以狂风骤雨般的近身缠斗封死退路。\n【出场/压迫感叙事】两只兽怪一左一右封死你的退路。它们压低重心，喉咙里滚出低沉的呼噜声，弯刀反着幽光；脚步交错的一瞬，配合默契得像练过千百遍。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "clockwork-scout-recorder",
+      "name": "机关·侦察记录型",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": "clockwork-meka",
+      "combatTemplate": "minion-ranged",
+      "element": null,
+      "text": "【视觉锚点】黄白相间的四足机械兽，头部是一截金属炮管兼观测镜头，全身由发条与齿轮咬合而成。它用镜头锁定目标，追踪射击、记录战场，奔跑时齿轮声细密刺耳。\n【出场/压迫感叙事】一阵令人头皮发麻的齿轮摩擦声从墙后传来。机械猎犬的镜头猛然收缩，发出“滴”的一声蜂鸣，猩红准星稳稳压在你身上；下一秒，炮口已经开始蓄亮。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "ruin-grader",
+      "name": "遗迹重机",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": "elite-charge",
+      "element": null,
+      "text": "【视觉锚点】极其庞大的人形战斗机械，躯体扭曲而沉重，胸口燃着耀眼的橙红核心；双足额外装上喷射动力装置，每一步都让地面发抖，却能借喷射骤然突进。\n【出场/压迫感叙事】地面的剧烈震颤让你几乎站不稳。巨大的遗迹重机从阴影里站起，胸口核心像恶魔的眼睛一样亮起，双足喷出高温气流；它举起那只足以砸碎城墙的铁拳。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "corrosion-whelp",
+      "name": "嗜岩·兽境幼兽",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "minion-elemental",
+      "element": "岩",
+      "text": "【视觉锚点】悬浮在半空的狼形魔物，灰褐色毛皮上浮着金色几何符文；四肢不落地，而是化成悬空的利爪。它漂移时几乎没有声音，利爪落下会带起侵蚀性的暗色裂痕。\n【出场/压迫感叙事】它们漂浮在半空，爪子不沾地面。喉咙里挤出诡异尖啸的瞬间，周围的元素力被疯狂吞噬，连你身上坚固的护盾都发出碎裂的悲鸣。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "abyss-lector-violet",
+      "name": "深渊咏者·紫电",
+      "kind": "enemy",
+      "section": "additional",
+      "parentId": null,
+      "combatTemplate": "elite-summon",
+      "element": "雷",
+      "text": "【视觉锚点】紫白配色的华丽长袍，面具遮住面孔，身体悬在半空；手中紫色的雷电网与法器噼啪作响。它始终居高临下，展开雷元素护盾，以中远距离雷法轰击。\n【出场/压迫感叙事】它高高悬浮着，雷光在紫色法器里狂暴跳跃，像在打量一只虫子。下一瞬，刺目的雷暴直接劈落在你脚边，石屑与臭氧味同时炸开。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "abyss-baptist",
+      "name": "深罪浸礼者",
+      "kind": "enemy",
+      "section": "boss",
+      "parentId": null,
+      "combatTemplate": "boss-core",
+      "element": null,
+      "text": "【视觉锚点】庞大而华丽的深渊魔物，紫白色甲壳层层叠起，背后伸出一排利刃般的肢体；周身环绕着冰、火、雷等不同元素的法球，缓缓旋转。它不靠双足行走，悬停时整片空间都被异化的神性压得发沉。\n【出场/压迫感叙事】多颗不同颜色的元素法球在它身边环绕旋转，磅礴的深渊气息压得你喘不过气。它俯视着你，像在看一只即将被碾碎的虫子；法球同时亮起，空气开始扭曲。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "abyss-mage",
+      "name": "深渊法师",
+      "kind": "family",
+      "section": "regular",
+      "parentId": null,
+      "combatTemplate": "elite-armor",
+      "element": null,
+      "text": "【视觉锚点】身材矮胖、圆滚滚的类人生物，宽大拖地的长袍裹住身体；头部戴着一张标志性的鸟嘴面具，面具顶端竖着两只兔耳般的长长凸起。它悬浮在半空，周身环绕对应元素的浓郁深渊能量，护盾未破时施法肆无忌惮。\n【出场/压迫感叙事】空气中传来一阵黏腻的、不似活人的低语。一个滑稽的、穿着长袍的小个子从阴影中悬空飘出。那张歪斜的鸟嘴面具对着你，面具下却是扭曲而狂热的深渊吟唱；它身体周围迅速撑开一层厚重、散发着不祥光芒的元素护盾。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：text只保留视觉锚点与登场压迫感，结算规则由combatTemplate与引擎承载。"
+    },
+    {
+      "id": "abyss-mage-hydro",
+      "name": "水深渊法师",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "abyss-mage",
+      "combatTemplate": null,
+      "element": "水",
+      "text": "【视觉锚点】深蓝色的长袍，白色的鸟嘴面具；周围环绕着清澈却充满窒息感的水泡与水流。它悬浮游走，以追踪水泡困人，或以水弹远程轰击。\n【出场/压迫感叙事】伴随着湿滑的踩水声，一个穿着深蓝长袍的矮胖身影从虚空中浮现。白色鸟嘴面具上的空洞直视着你，它法杖一挥，身前的深渊之水瞬间凝聚成数个巨大的高压水泡，带着令人窒息的湿冷砸向你。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：外观沿用家族基调，只补元素特征与登场画面。"
+    },
+    {
+      "id": "abyss-mage-cryo",
+      "name": "冰深渊法师",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "abyss-mage",
+      "combatTemplate": null,
+      "element": "冰",
+      "text": "【视觉锚点】浅蓝色的长袍，深黑或灰色的鸟嘴面具；周身散发刺骨的极寒白雾，脚下会凝出冰霜。它以冰锥与冰雾远程攻击，能把地面冻成限制行动的冰面。\n【出场/压迫感叙事】气温骤然降至冰点，你呼出的气结成了白霜。一个浅蓝长袍的矮小身影从极寒的雾气中飘出，它戴着深色的鸟嘴面具，每飘动一下，周围的空气就发出令人牙酸的结冰碎裂声，那是深渊的极寒。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：外观沿用家族基调，只补元素特征与登场画面。"
+    },
+    {
+      "id": "abyss-mage-pyro",
+      "name": "火深渊法师",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "abyss-mage",
+      "combatTemplate": null,
+      "element": "火",
+      "text": "【视觉锚点】暗红色的长袍，白色的鸟嘴面具；身周跳跃着灼热的暗红深渊火焰，长袍边缘被热浪扭曲。它擅长场地瞬移与范围火柱，脚下会留下持续燃烧的火圈。\n【出场/压迫感叙事】热浪扭曲了眼前的景象，伴着刺鼻的硫磺味，一个穿着暗红长袍的身影浮现在火光中。它的鸟嘴面具在火光映照下格外诡异；它猛地举手，地下瞬间喷涌出灼热的火柱，将你包围。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：外观沿用家族基调，只补元素特征与登场画面。"
+    },
+    {
+      "id": "abyss-mage-electro",
+      "name": "雷深渊法师",
+      "kind": "variant",
+      "section": "additional",
+      "parentId": "abyss-mage",
+      "combatTemplate": null,
+      "element": "雷",
+      "text": "【视觉锚点】紫色的长袍，同色的鸟嘴面具；身周有狂暴的紫色雷光与电火花跳跃。它召唤追踪雷球，或引导天雷范围轰炸，出手频率高且带电麻。\n【出场/压迫感叙事】头顶的空气突然变得沉闷，伴着高频的“滋滋”声，一个紫袍身影在电光中闪现。那紫色鸟嘴面具下传出尖锐的狂笑，周围的深渊雷元素瞬间狂暴，几道粗壮的紫电毫无预兆地朝你头顶劈落。",
+      "reviewStatus": "user-draft",
+      "notes": "按用户2026-12-01提供的演出稿重构：外观沿用家族基调，只补元素特征与登场画面。"
     }
   ]
 }

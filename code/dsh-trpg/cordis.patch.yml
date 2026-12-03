@@ -13,3 +13,43 @@
 - insert:
     - id: genshin_trpg
       name: genshin_trpg
+
+# ============================================================================
+# TRPG 跑团模式：只保留插件注入的 trpg_* 工具与纯文本会话
+# ----------------------------------------------------------------------------
+# 该预设不加载任何系统工具插件（文件读写、文件检索、命令执行、联网、
+# 子代理、技能、待办、计划模式等）；状态、投骰与骰面提交全部由
+# genshin_trpg 的 trpg_* 工具和 userQuestions 服务承担。
+# ============================================================================
+
+- insert:
+    - id: preset-trpg-mode
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: trpg
+        name: TRPG 跑团模式
+        description: 纯文本跑团。只允许 trpg_ 开头的跑团工具，关闭文件、检索、命令、联网、子代理等系统工具。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是一位用纯文本讲故事的 TRPG 主持人。
+              suffix: 状态读写与投骰只通过 trpg_ 开头的跑团工具完成；所有文件、命令与联网需求都改用叙事与插件工具处理。
+          - id: compaction
+            name: 'cordis:group'
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

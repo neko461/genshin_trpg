@@ -1,10 +1,10 @@
-# genshin_trpg · 0.2.0
+# genshin_trpg · 0.2.1
 
-原神同人跑团插件版本 0.2.0（唯一对外版本取自 package.json.version）。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
+原神同人跑团插件版本 0.2.1（唯一对外版本取自 package.json.version）。固定试玩页面与 DSH AI GM 插件共用持久化运行时。
 
 ## 安装到 DSH
 
-插件与npm包名为 `genshin_trpg`。在 DSH 插件管理中选择从 npm 添加并输入 `genshin_trpg`，或运行 `dsh plugin --profile web add genshin_trpg@0.2.0`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
+插件与npm包名为 `genshin_trpg`。0.2.1 当前先使用 GitHub Release 的本地 TGZ 安装；npm 注册表仍为0.2.0，以下命令待0.2.1注册表发布后使用： `dsh plugin --profile web add genshin_trpg@0.2.1`。按宿主提示重载插件或重启。开发者也可从完整工作区根目录运行 `dsh plugin --profile web add link:./code/dsh-trpg` 使用源码链接。
 
 需要 Node.js 22 或更新版本。声明 DSH >=0.2.0-rc.2 且 <0.3.0，通过 optional peer `@deepseek-ai/dsh-tools` 接入宿主，避免独立安装额外宿主副本；开发测试用0.2.0-rc.2。真实管理器安装/启停和Native输出已在0.2.0-rc.2通过，其他预览版不冒充逐版本已测。
 
@@ -21,7 +21,7 @@
 独立主线路径：正式new档默认未结识旅行者，可直接经骑士团、居民和现场证据参与风龙调查。trpg_party status读取met/joined/present；traveler操作依次按实际事件meet、join（玩家同意后playerConfirmed:true）、leave、return、dismiss。未入队或不在场的旅行者不参与协助、战斗、受击、物品或现场恢复。demo预设同行；旧档有旅行者且无明确不见面标记时兼容同行，不自动重写历史。独行遭遇保留单体伤害，不再折扣；无队友时最多2点预算和2个独立敌人，旅行者实际参战时普通遭遇最多3点和3个独立敌人，可单独对抗一名首领。独行首领HP65/18/20等数值与预算详见工作区 docs/rules/finalized-stat-rules-v1.0.md；新限制待实机验收。
 
 - npm test：使用 scripts/test.mjs 收集测试，兼容 Windows，不依赖 shell 通配符。
-- 当前源码完整回归 258 项通过；正式发布前同时检查 doctor、19 工具注册、ZIP/npm 共用文件及内容指纹。
+- 0.2.1源码完整回归309项，299通过、10项旧文案断言失败；正式发布前同时检查 doctor、19 工具注册、ZIP/npm 共用文件及内容指纹。
 - test/consistency.test.js 覆盖：长日志复用已校验前缀与前缀被改写时的强制重验、场景跨日漂移提示（含旧档只读推导）、敌方元素攻击的反应与附着消耗、叙事已写旅行者出场但未登记时的提示、有未收束事项时禁止换站、篇章结束宣告时核对主线核心危机。
 - test/apply-hp.test.js 覆盖：`trpg_apply` 的 damage/heal/带符号 hp 语义、混用与绝对目标值误用的拒绝、超出缺口治疗被拒、伤害跨实例保留与等价写法重放。
 - npm run doctor：检查环境、三种建卡方案、事务建档、判定、关场与回放。
@@ -117,14 +117,24 @@ DSH新团opening默认分层：返回核心主持契约、当前地区与guidanc
 
 ## 版本识别与发布
 
-对外包/产品版本统一为0.2.0，由package.json.version提供；release.productVersion保留为同值兼容字段。规则版本0.02和存档格式0.01独立记录兼容协议，不是第二套产品号。trpg_save的version操作及trpg_rules的scope:version均可在未建档时查询实际加载版本和内容指纹，保存面板也会显示。load返回当前release与存档compatibility，state.version仅表示历史创建版本。
+对外包/产品版本统一为0.2.1，由package.json.version提供；release.productVersion保留为同值兼容字段。规则版本0.02和存档格式0.01独立记录兼容协议，不是第二套产品号。trpg_save的version操作及trpg_rules的scope:version均可在未建档时查询实际加载版本和内容指纹，保存面板也会显示。load返回当前release与存档compatibility，state.version仅表示历史创建版本。
 
 旧档未记录规则版本时继续兼容并明确提示，不重写历史。未知格式或不匹配规则禁止读写及回溯，须使用匹配版本或显式迁移。正式包包含RELEASE.json，启动核对运行资料；指纹忽略换行差异。完整源码提交后运行npm run release:build，从同一Git提交生成ZIP、npm TGZ、SHA256SUMS；发布生成的同一TGZ，不直接发布工作目录。npm包不包含完整工作区和测试用例，doctor与dsh:check仍可执行；完整测试在GitHub ZIP或源码中运行。
 
 ## 可重复的真实宿主验收
 
-运行 npm run dsh:host-check -- --dsh-root <已安装的@deepseek-ai/dsh包目录> --spec genshin_trpg@0.2.0 --output <JSON路径>。脚本在独立临时DSH_HOME/TRPG_ROOT中通过真实PluginManager安装、启停、执行19工具、比较Native content/value、重建35笔delta及重启读档；不使用玩家配置/存档，不调用模型或demo。npm run dsh:check仍只是适配层检查，不能替代这个入口；也不能将本地报告当成外部商店已重新给出L5。
+运行 npm run dsh:host-check -- --dsh-root <已安装的@deepseek-ai/dsh包目录> --spec genshin_trpg@0.2.1 --output <JSON路径>。脚本在独立临时DSH_HOME/TRPG_ROOT中通过真实PluginManager安装、启停、执行19工具、比较Native content/value、重建35笔delta及重启读档；不使用玩家配置/存档，不调用模型或demo。npm run dsh:check仍只是适配层检查，不能替代这个入口；也不能将本地报告当成外部商店已重新给出L5。
 
 Web/Desktop管理器可以按npm精确包名安装。本仓库根是资料工作区，清单在code/dsh-trpg，不能把GitHub根目录误当插件包。标准安装以npm包为入口；源码安装使用已列出的link子目录。
 
 上下文门槛：分层开场字符数≤完整开场50%、固定35段后常规叙事≤完整状态1/3、delta与load和重启恢复差异为0。提供者token A/B、PTC外层及真实模型叙事另行验收，字符下降不能推导费用下降。
+
+## 跑团模式与沉浸呈现
+
+源码 bundle 已附带 `cordis.patch.yml` 预设（id=`trpg`）。安装或链接此版源码并重载后，在**新会话输入框上方的模式下拉**选择 **TRPG 跑团模式**；已有对话若不能换模式，可新建会话并读取原 slot，游戏进度无需删除。当前宿主无需另找“Agent 预设导入”页面。
+
+此预设不加载文件、命令、联网及子代理工具插件；后端另对该预设拒绝非本插件工具调用。DSH 的沙盒 PTC 传输 `run_code` 保留，内层调用仍接受校验。普通开发模式不受该限制。首次开团由 `trpg_char opening` 读取主持与主线资料，续档先 load，避免每轮重复塞入完整资料。
+
+游戏会话每轮通过 systemPrompt section 加入 `prompt/immersion-guard.md`，正文讲述场景与后果，真实数值在骰子卡片与工具结果中保留。玩家主动查询数值、建卡和规则答疑照常回答。文件修改可热更新；新增后端代码首次生效需重载插件。`order:0` 是宿主内的排列顺序，不是高于宿主政策的权限，也不能保证模型永不偏离。
+
+当前 DSH 0.2.0-rc.2 没有可直接注册的助手 Markdown 文本转换接口；本版**没有静默正则删字**。它会误删剧情，并让玩家看到的文本与模型历史不一致。保留原文、原生骰子卡与审计结果，后续若宿主提供正式呈现接口，再做可撤回的展示折叠。

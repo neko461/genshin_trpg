@@ -77,3 +77,30 @@ data/guidance-manifest.json固定ID、来源与标题，测试可逐字重组两
 - 实机待验收：新开场是否遵守guidancePlan、长对话压缩后能否正确load、骰子动画默认显示、自然叙事和调查深度、真实usage前后对照。
 - Journal仍记录完整after和公开结果快照，磁盘历史体积未做迁移；本轮针对模型上下文和运行实例缓存，后续可单独评估持久化压缩。
 - 第一轮备份：memory/backups/2026-10-28-token-optimization-before；第二轮备份：memory/backups/2026-10-28-priority-optimization-before。
+
+## 2026-12-01 对照正式0.2.0复核五项代码反馈
+
+本节为当前审查，前文2026-10-28数据保留为历史，不作为当前包版本。未改运行代码或现有存档。
+
+| 反馈 | 当前证据 | 判定 |
+|---|---|---|
+| package仍0.0.1、genshen_TRPG_v0.01、SDK peer=* | 这些值匹配父目录E:/genshen_TRPG/code/dsh-trpg旧副本；现行v0.01/code/dsh-trpg及正式npm0.2.0已为新描述、>=0.2.0-rc.2 <0.3.0 | 旧副本问题，不能据此覆盖现行元数据 |
+| web/server/scripts导致包臃肿 | 三目录源码未压缩合计59,910字节，约占正式包1,201,452字节的5%；压缩TGZ约406KB | 可裁剪开发构建脚本，但并非主要体积来源；试玩/自检为现有功能，删除前需同步scripts及发布校验 |
+| root导致无法读取中心/地区设定 | 人物、敌怪、lore已由import.meta.url读取包内data，主持规则读包内prompt，不依赖存档root访问外部center_setting | 原因判断不符当前实现；root是可写存档/遥测/会话绑定目录，不应改指包内只读data |
+| 工具description过长 | 19工具description共7,841个JS字符；trpg_char 1,740、trpg_state 1,613 | 真实优化点；不能将字符数当token，也不能只凭此认定文风问题根因 |
+| input.type=json过宽、嵌套即错误 | 实际DSH0.2.0 SDK将input编译为仅含description、无type/properties的schema | 宽泛字段确实缺少结构提示；nested object本身合法，flatten不是必需，mode/slot仍是隔离约束 |
+| stringify(null,2)浪费 | 现行render为JSON.stringify(modelOutput(name,args,value))，已有紧凑JSON及状态增量 | 此条已实现，反馈片段非现行代码 |
+
+### 建议优先顺序及不应做的直接替换
+
+1. 工具契约瘦身：把通用GM文风/世界规则回归prompt或按需guidance；保留操作名、必要参数和简短执行约束。不要机械压成一句导致多op工具丢失用法。以注册后实际schema/description长度及合法调用准确率验收，真实token另测。
+2. 参数结构：先对高频工具提供明确object/properties/required和按op区分的结构，再逐步覆盖其他操作；保留现有mode/slot和input包裹及旧客户端兼容，跨槽/预期revision/幂等/玩家确认用例不得倒退。不是把所有参数展平就会自动消除幻觉。
+3. 存档根稳定化：目前安装路径../../..与包布局耦合，但已检查的真实宿主安装落点解析为profile目录，未复现规则丢失。后续应优先宿主提供的稳定持久目录、显式TRPG_ROOT及旧档兼容策略；测试普通node_modules/pnpm真实路径/只读包目录/升级与旧档查找。不要把存档写进data，也不要静默搬移现有档。
+4. 发布瘦身：先拆出纯构建脚本；若要去掉web/server，必须一并调整启动入口、doctor及engine/version.js当前对server/web的指纹枚举，否则会在启动阶段ENOENT。不能只删files中的两个目录。
+
+本次只完成核实与量化，没有据旧副本批量重构19工具或发布新版本；无需重复数值回归，后续实现按上述行为边界测试。
+
+
+### 2026-12-03：历史工具结果折叠已接入
+
+lib/history-fold.js在agent/pre-step通过sessionQuery读取模型surface，三轮以前的大结果以宿主原生replace折叠；保留原日志、配对和真实失败状态，原始模型请求不直接改写。近期结果、叙事和用户输入保留。六项真实Session/接线测试及相关14项通过；实际Desktop输入token对照仍待测。宿主服务不可用时不宣称已折叠。

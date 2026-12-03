@@ -61,6 +61,26 @@ test('选择掷骰使用引擎随机源，取消不消耗检定次数', async t 
   assert.deepEqual((await f.check.execute(f.args, {})).check.dice, [4, 4])
 })
 
+test('点击卡片当前显示的掷骰选项真实结算，当前取消文案不写档', async t => {
+  let cancel = true, asked = 0
+  const f = fixture(t, async request => {
+    asked++
+    const question = request.questions[0]
+    assert.equal(question.options[0].label, '听从命运的骰子')
+    assert.equal(question.options[1].label, '再做准备')
+    return { answers: [{ id: question.id, selected: [question.options[cancel ? 1 : 0].label] }] }
+  })
+  const before = fs.readFileSync(path.join(f.root, 'save/slots/solo/test/journal.jsonl'))
+  assert.equal((await f.check.execute(f.args, {})).cancelled, true)
+  assert(fs.readFileSync(path.join(f.root, 'save/slots/solo/test/journal.jsonl')).equals(before))
+  cancel = false
+  const result = await f.check.execute(f.args, {})
+  assert.deepEqual(result.check.dice, [4, 4])
+  assert.equal(f.read().scene.checks.length, 1)
+  assert.equal((await f.check.execute(f.args, {})).replayed, true)
+  assert.equal(asked, 2, '已提交请求重试不重新弹卡或掷骰')
+})
+
 test('只接受两个合法骰面，不把合计或GM代填参数当玩家答案', async t => {
   for (const invalid of ['10', '0,6', '7,2', '4,3,2', '掷出六点']) assert.throws(() => parsePlayerDice(invalid), /两个/)
   for (const valid of ['4,3', '4，3', '4 + 3', '4 3']) assert.deepEqual(parsePlayerDice(valid), [4, 3])

@@ -4,9 +4,9 @@
 
 ## 一、当前运行版本
 
-- 工作区插件源码（不代表已核实当前宿主加载路径）：`code/dsh-trpg`，`package.json` name=`genshin_trpg`、version=`0.0.2`；运行时 `VERSION=genshin_trpg_v0.02`。
-- 工作区增量：2026-10-28（横扫/范围技、各国结章称号与 `awardHonor`）与 2026-10-30（执行边界统一、机密/绝密、多目标实现复核）**已落地在工作区，尚未重新发布 npm/GitHub 发布包**。
-- 因此“当前规则”= 本工作区 `v0.01/` 下现行文档与本目录代码；`releases/`、`v0.01/releases/` 内同名文件只是发布时快照。
+- 工作区插件源码：`code/dsh-trpg`，`package.json` name=`genshin_trpg`、version=`0.2.0`；规则版本 `0.02`、存档格式 `0.01`；实际身份可用 `trpg_save version` 查询。
+- `0.2.0` 已于 2026-12-01 发布到 npm 与 GitHub Release；工作区源码与发布包为同一内容，发布包只是快照。
+- 因此“当前规则”= 本工作区现行文档与本目录代码；`releases/` 与归档内同名文件只是发布时快照，不作为规则检索源。
 
 ## 二、资料分类与权威顺序
 
@@ -31,7 +31,7 @@
 
 ## 三、历史发布包的处理
 
-- `releases/` 与 `v0.01/releases/` 保持**原样不动**，不通过修改旧包让历史版本看起来与现行一致。
+- `releases/` 保持**原样不动**，不通过修改旧包让历史版本看起来与现行一致。
 - 历史包内已知过期口径（已定位的例子：旧 gm-system 写“整场至多一次群攻”）一律以现行规则为准。
 - 交付/排查时：**不要**把历史包当规则检索源，也不要让 GM 的 guidance、trpg_rules、lore 指向该目录。
 - 发布新版本时新增快照，不覆盖旧包。
@@ -45,6 +45,9 @@
 | 判定、战斗、数值、首领 | `docs/rules/finalized-stat-rules-v1.0.md`；运行时 `trpg_rules` scope=checks/combat |
 | 敌种数值、机制模板 | `light_rule/enemy_setting.md`；运行时 `trpg_combat` search/profile/roster |
 | 主持执行口径 | `docs/gm/gm-handbook.md`；运行时 `trpg_char` guidance |
+| 世界观 / 历史 / 人物与任务NPC | `world_setting/`；历史人物与任务NPC见 `world_setting/historical-and-quest-npcs.md`。属维护资料，运行时不自动加载；进入剧情前须有 guidance 或人物 profile 依据，不得声称已核对文件全文 |
+| 专题子节（深渊/禁忌知识、地脉、历史素材、纳塔、月之权能、水仙十字、实机相遇） | `trpg_char` guidance：topic=`abyss`/`leyline`/`history`/`natlan`/`moon`/`narzissenkreuz`/`encounters`，或 `sectionId`（如 `mainline.continuity.abyss`） |
+| 恢复与重伤 | `trpg_rules` scope=recovery（含 seriousInjury 工具口径） |
 | 人物扮演资料 | `trpg_char search/profile`（读 `character_setting/characters/*.json`） |
 | 玩家可见情报 | `trpg_lore`（只含人工审核公开/剧情子集） |
 | 保存点/回溯 | 玩家明确要求时用 `trpg_save checkpoint/branch` |
@@ -55,6 +58,6 @@
 - 文档只改现行文件；历史文件不改写，需要更正时追加勘误并注明日期。
 - 静态文字一致不等于运行验证；能自动验证的（判定、战斗、称号、读取限制）须有测试，叙事口径只能人工复核并如实标注。
 
-首领“具名110/普通65”目前仅确认是对记录的误读，本次检索历史发布包 Markdown 未找到该分类原文，不列作已证实的旧包条款。
+首领 65/110 只由本场战斗名单是否含旅行者决定（独行 65、旅行者实际参战 110），不按具名/普通区分；权威定义见 `light_rule/enemy_setting.md` 独行修订与《数值定稿》8.2.1。此前“具名110/普通65”的分类不成立。
 
 宿主加载验收：重载前核对插件解析路径应指向本工作区code/dsh-trpg。同为0.0.2不能证明内容相同。重载后实调guidance topic:catalog应含实机相遇的固定ID mainline.chapters.playable-encounter，trpg_rules scope:recovery应含seriousInjury。缺少时先核实进程和安装路径。

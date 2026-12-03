@@ -45,7 +45,7 @@ test('挪德卡莱chapter加载出场与三月阶段规则，早期chapter不携
   const local = JSON.stringify(readGuidance({ topic: 'chapter' }, { station: '挪德卡莱' }))
   assert.match(local, /挪德卡莱人物出场与月之权能阶段/)
   assert.match(local, /columbina_met/)
-  assert.match(local, /不要求先发生博士战后/)
+  assert.match(local, /三月夺回不是此战前置/)
   const early = JSON.stringify(readGuidance({ topic: 'chapter' }, { station: '蒙德' }))
   assert.doesNotMatch(early, /恒月·艾莉亚|挪德卡莱人物出场与月之权能阶段/)
   assert.equal(fs.readFileSync(new URL('../../../docs/rules/mainline-rules.md', import.meta.url), 'utf8'), fs.readFileSync(new URL('../prompt/mainline-rules.md', import.meta.url), 'utf8'))

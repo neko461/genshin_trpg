@@ -14,7 +14,7 @@ const bosses = doc.entries.filter(e => e.mainline)
 
 test('七位主线首领索引由正本生成，别名在profile和开战中指向同一对象', () => {
   assert.equal(bosses.length, 7)
-  assert.equal(doc.entries.length, 34)
+  assert.equal(doc.entries.length, 47)
   assert.deepEqual(bosses.map(e => e.id), ['dvalin', 'tartaglia', 'signora', 'all-devouring-narwhal', 'lord-of-eroded-primal-fire', 'rerir', 'dottore-lunar'])
   const index = JSON.parse(fs.readFileSync(new URL('../data/mainline-bosses.json', import.meta.url), 'utf8'))
   assert.deepEqual(index, bosses.map(({ id, name, aliases, element, combatTemplate, mainline }) => ({ id, name, aliases, element, combatTemplate, mainline })))

@@ -1,6 +1,12 @@
 /** 由已经结算的真实字段生成公开简报，供GM原样放在正文，不依赖展开工具JSON。 */
 export function publicSettlement(result, input, state) {
   const parts = []
+  for (const lane of result.laneEvents ?? []) {
+    const names = lane.laneParty.map(id => state.characters[id]?.name ?? id).join('、')
+    if (lane.dice) parts.push(`副线${names}：${lane.dice.join(' + ')}＝${lane.roll}，${lane.isSuccess ? '压制成功' : '陷入苦战'}。`)
+    for (const hit of [...lane.enemyDamage, ...lane.partyDamage]) parts.push(`${state.characters[hit.id]?.name ?? state.battle?.enemies.find(e => e.id === hit.id)?.name ?? hit.id} HP ${hit.before}→${hit.hp}，受到${hit.dmg}伤害。`)
+    if (lane.merged) parts.push(`副线合流：${lane.reason}。`)
+  }
   const c = result.check
   if (c) {
     const b = c.breakdown

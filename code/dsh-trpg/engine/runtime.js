@@ -8,13 +8,16 @@ import { listEnemies, ENCOUNTER_LIMITS } from './enemies.js'
 import { ARTIFACT_SETS, listWeapons } from './gear.js'
 import { rollExpression } from './dice.js'
 import { ELEMENTS } from './damage.js'
-import { openScene, closeScene } from './scene.js'
-import { newState, publicState, consistencyWarnings, inferSceneOpenDay, narrateConsistency, normalizeApplyInput, requireSurvivableHeal, requireValue as need, nonempty, integer, actorOf, outsideBattle, activeScene, checkActor, refreshAll, heal, STATIONS } from './campaign.js'
-import { openBattle, playerAction, enemyAction, nextRound, currentTurn } from './battle.js'
+import { openScene, sceneCheck, advanceClock, closeScene } from './scene.js'
+import { prepareScene, sceneConsequences } from './scene-adapter.js'
+import { newState, publicState, consistencyWarnings, inferSceneOpenDay, narrateConsistency, normalizeApplyInput, requireSurvivableHeal, requireValue as need, nonempty, integer, actorOf, outsideBattle, activeScene, checkActorModifiers, refreshAll, heal, STATIONS } from './campaign.js'
+import { openBattle, playerAction, enemyAction, nextRound, currentTurn, tacticalSplit, joinBattle, battleOf } from './battle.js'
+import { prepareReinforcement } from './reinforcement.js'
 import { grantItem, useItem, equipItem, upgrade, transferItem, ITEM_TYPES } from './inventory.js'
 import { publicSettlement } from './settlement.js'
 import { searchLore } from './lore.js'
 import { openingFor, CREATION_GUIDE } from './opening.js'
+import { creationStatus, travelerIdentity, setTravelerIdentity, guardIdentityFact } from './traveler-identity.js'
 import { ensureParticipation, presentCharacters, sceneCharacters, travelerStatus } from './participation.js'
 import { threadGate, describeThreadGate, threadKindOf, inferThreadKind, isPending, THREAD_KINDS, THREAD_OUTCOMES } from './threads.js'
 import { branchCheckpoint, createCheckpoint, listCheckpoints } from './checkpoints.js'
@@ -77,6 +80,7 @@ function addCharacter(s, input) {
   actor.motivation = input.motivation ? nonempty(input.motivation, '冒险动机') : ''
   actor.power = { type: powerType, status: ability ? 'pending' : 'approved', proposal: ability }
   actor.gear.weapon = { type: weapon, quality: 1 }
+  s.world.creationComplete = false
   s.characters[id] = actor; refreshAll(s)
   return actor
 }
@@ -170,6 +174,7 @@ export class Runtime {
       const openScene = state.scene && !state.scene.closed ? state.scene : null
       const sceneOpenDay = openScene ? (Number.isInteger(openScene.openDay) ? openScene.openDay : inferSceneOpenDay(records, openScene.id)) : null
       return { release: releaseInfo(), compatibility, state: publicState(state), sceneOpenDay, warnings: consistencyWarnings(state, sceneOpenDay),
+        creation: creationStatus(state),
         recentEvents: records.slice(-limit).map(({ id, at, command }) => ({ id, at, command })), integrity: journal.verifyRecords(records) }
     }
     if (tool === 'trpg_lore') return searchLore(journal.load(), input)
@@ -188,6 +193,10 @@ export class Runtime {
     }
     if (tool === 'trpg_char' && input.op === 'get') return { actor: actorOf(journal.load(), input.id) }
     if (tool === 'trpg_state' && input.op === 'get') return { state: publicState(journal.load()) }
+    if ((tool === 'trpg_state' && input.op === 'travelerIdentity') || (tool === 'trpg_char' && input.op === 'creationStatus')) {
+      const state = journal.load()
+      return { revision: state.revision, creation: creationStatus(state) }
+    }
     if (tool === 'trpg_state' && input.op === 'honors') {
       const s = journal.load()
       need(input.subject === undefined || input.subject === 'traveler' || s.characters[input.subject]?.type === 'player', '称号主体须为traveler或已有玩家角色id')
@@ -234,9 +243,16 @@ export class Runtime {
           ]) grantItem(s, item)
           s.notes.push('固定试玩：协会的遗失货箱。先开场勘查，再追踪足迹，最后清理瞭望台。台词是预设文本，骰点和结算实时执行。')
         }
-        result = { state: publicState(s) }
+        result = { state: publicState(s), creation: creationStatus(s) }
       } else if (tool === 'trpg_char') {
-        if (input.op === 'create') result = { actor: addCharacter(s, input) }
+        if (input.op === 'create') result = { actor: addCharacter(s, input), creation: creationStatus(s) }
+        else if (input.op === 'finalize') {
+          outsideBattle(s)
+          const creation = creationStatus(s)
+          need(creation.step === 'ready', creation.step === 'choose_traveler' ? '建卡收尾前须询问并用trpg_state setTraveler确定空或荧；玩家跳过时授权随机，不能省略' : '须先创建玩家角色并完成特殊能力审核')
+          s.world.creationComplete = true
+          result = { creation: creationStatus(s), travelerIdentity: travelerIdentity(s) }
+        }
         else if (input.op === 'setTags') {
           outsideBattle(s)
           need(!s.scene || s.scene.closed, '标签修正须在场景外，不能为当前检定临时改卡')
@@ -291,10 +307,17 @@ export class Runtime {
         if (input.op === 'start') result = openBattle(s, input)
         else if (input.op === 'act') result = playerAction(s, input, this.rng)
         else if (input.op === 'enemy') result = enemyAction(s, this.rng)
-        else if (input.op === 'advance') result = nextRound(s)
+        else if (input.op === 'advance') result = nextRound(s, this.rng)
+        else if (input.op === 'split') result = tacticalSplit(s, input.actorId, input.targetIds)
+        else if (input.op === 'join') {
+          const b = battleOf(s)
+          need(!b.party.some(p => p.id === input.actorId), '该角色已在战斗中')
+          prepareReinforcement(s, input)
+          result = joinBattle(s, input.actorId)
+        }
         else throw new Error('未知战斗操作')
       } else if (tool === 'trpg_combat_attack') result = playerAction(s, { ...input, action: input.action ?? 'attack' }, this.rng)
-      else if (tool === 'trpg_combat_advance') result = nextRound(s)
+      else if (tool === 'trpg_combat_advance') result = nextRound(s, this.rng)
       else if (tool === 'trpg_item') result = this.items(s, input)
       else if (tool === 'trpg_gear') {
         if (input.op === 'equip') result = equipItem(s, input)
@@ -334,6 +357,7 @@ export class Runtime {
         }
       } else throw new Error('该操作尚未启用')
       refreshAll(s)
+      if (tool === 'trpg_char') result.creation = creationStatus(s)
       const summary = publicSettlement(result, input, s)
       if (summary) result = { publicSummary: summary, ...result }
       const warnings = [...(result.warnings ?? []), ...consistencyWarnings(s)]
@@ -347,15 +371,17 @@ export class Runtime {
     outsideBattle(s)
     if (input.op === 'open') {
       need(!s.scene || s.scene.closed, '上一场景尚未关闭')
-      const scene = openScene({ goal: nonempty(input.goal, '目标'), location: nonempty(input.location ?? s.world.location, '地点') })
+      const scene = openScene({ goal: nonempty(input.goal, '目标'), location: nonempty(input.location ?? s.world.location, '地点'),
+        clockName: input.clockName === undefined ? undefined : nonempty(input.clockName, '危机钟名称', 80),
+        clockMax: input.clockMax, clockCurrent: input.clockCurrent })
       // 记录开局当日的战役日，供 recap 比对场景目标是否已过期（跨日漂移）。
       Object.assign(scene, { id: `S${++s.sceneSerial}`, openDay: s.world.day, members: presentCharacters(s).map(a => a.id), itemUses: {}, progress: false, restGiven: false })
       s.scene = scene; s.world.location = scene.location; s.world.safe = input.safe === true; s.support = null
-      return { scene }
+      const creation = creationStatus(s)
+      return { scene, ...(creation.step !== 'ready' ? { creation, warnings: [{ kind: 'creation_pending', text: '当前仍处建卡互动；正式剧情前先完成creation中的待办，再trpg_char finalize。不要把身份未定当作选择跳过。' }] } : {}) }
     }
-    const scene = activeScene(s)
+    const scene = prepareScene(activeScene(s))
     if (input.op === 'check') {
-      need(scene.checks.length < 3, '一场戏最多三次检定；请结束并推进真实场景')
       const actor = actorOf(s, input.actor)
       need(sceneCharacters(s).some(a => a.id === actor.id), '检定者不在当前场景')
       need(actor.id !== 'traveler' || input.allowTraveler === true, '默认由玩家主掷；旅行者代掷须玩家明确请求')
@@ -365,16 +391,30 @@ export class Runtime {
       const npcHelp = input.useSupport === true ? 1 : 0
       if (npcHelp) need(s.support && !s.support.suspended, '没有可用 NPC 支援')
       const bonus = Math.min(2, helpers.length + npcHelp)
-      const check = checkActor(actor, input, this.rng.d6, bonus)
-      const record = { actor: actor.id, purpose: nonempty(input.purpose ?? scene.goal, '检定目的'), helpers, npc: npcHelp ? s.support.id : null, ...check }
-      scene.checks.push(record); scene.progress = true
-      if (input.unlockFlag && !['failure', 'critical_failure'].includes(check.tier)) {
+      const modifiers = checkActorModifiers(actor, input)
+      const result = sceneCheck(scene, { ...input,
+        attribute: input.attribute ?? '灵巧', purpose: nonempty(input.purpose ?? scene.goal, '检定目的'),
+        attributeMod: modifiers.attribute, tagMod: modifiers.tag, gearMod: modifiers.gear,
+        difficulty: modifiers.difficulty, circumstance: modifiers.circumstance,
+        helpers: bonus, consequences: sceneConsequences(input.consequences), d6Source: this.rng.d6 })
+      const record = result.check
+      // Retain the public actor/helper IDs expected by existing cards and saves.
+      Object.assign(record, { actor: actor.id, helpers, npc: npcHelp ? s.support.id : null })
+      actor.pendingSupport = false
+      scene.progress = true
+      if (input.unlockFlag && !['failure', 'critical_failure'].includes(record.tier)) {
         need(['road_clue'].includes(input.unlockFlag), '未知剧情解锁条件'); s.world.flags[input.unlockFlag] = true
       }
-      return { check: record }
+      return result
+    }
+    if (input.op === 'advanceClock') {
+      const result = advanceClock(scene, input.amount ?? 1, nonempty(input.reason ?? '时间流逝', '危机钟推进依据'))
+      return result ?? { clock: scene.clock, warning: null }
     }
     if (input.op === 'close') {
-      const result = closeScene(scene, { summary: nonempty(input.summary ?? scene.goal, '场景总结') })
+      need(input.goalAchieved === undefined || typeof input.goalAchieved === 'boolean', 'goalAchieved须为布尔值')
+      const result = closeScene(scene, { summary: nonempty(input.summary ?? scene.goal, '场景总结'),
+        goalAchieved: input.goalAchieved, consequences: sceneConsequences(input.consequences) })
       const departedGuest = scene.guest
       delete scene.guest
       const meaningful = scene.progress || scene.hadBattle
@@ -504,7 +544,6 @@ export class Runtime {
       need(sceneCharacters(s).some(a => a.id === actor.id), '支援对象不在当前场景')
       const npcId = safeId(input.npc, 'NPC 编号')
       need(!s.world.flags[`betray_${npcId}`], '重大背叛尚未修复，该 NPC 暂不协作')
-      need(['信任', '羁绊'].includes(actor.relations[npcId]), '需要与该 NPC 达到信任或羁绊；先通过实际互动建立关系')
       const reason = nonempty(input.reason, 'NPC 在场、愿意且能够协作的剧情依据')
       need(!s.support || s.support.id === input.npc, '每场只能一名 NPC 支援')
       s.support = { id: npcId, name: nonempty(input.name, 'NPC 名称'), reason }
@@ -552,6 +591,7 @@ export class Runtime {
       need(Object.keys(input.addThread).every(key => ['id', 'text'].includes(key)), 'addThread 仅接收 id/text；标准写法为 {op:"addThread",id,text}')
       input = { ...input.addThread, op: 'addThread' }
     }
+    if (input.op === 'setTraveler') return setTravelerIdentity(s, input, () => randomInt(2))
     if (input.op === 'startAtStation') {
       need(Object.keys(input).every(key => ['op', 'station', 'location', 'reason', 'playerConfirmed'].includes(key)), 'startAtStation 仅接收 station/location/reason/playerConfirmed')
       const stationIndex = STATIONS.indexOf(input.station)
@@ -624,7 +664,11 @@ export class Runtime {
       t.status = 'deferred'; t.outcome = 'deferred'
       t.deferrals = [...(t.deferrals ?? []), { fromStation: s.timeline.index, toStation: s.timeline.index + 1, reason: input.reason }]
       t.deferredTo = s.timeline.index + 1; t.deferReason = input.reason
-    } else if (input.op === 'addFact') s.world.known_facts.push(nonempty(input.text, '已知事实'))
+    } else if (input.op === 'addFact') {
+      const text = nonempty(input.text, '已知事实')
+      guardIdentityFact(s, null, text)
+      s.world.known_facts.push(text)
+    }
     else if (input.op === 'correctFact') {
       need(Object.keys(input).every(key => ['op', 'factIndex', 'expectedText', 'replacement', 'reason'].includes(key)), 'correctFact 仅接收 factIndex/expectedText/replacement/reason')
       const index = integer(input.factIndex, 1, s.world.known_facts.length, '事实编号') - 1
@@ -633,6 +677,7 @@ export class Runtime {
       const replacement = nonempty(input.replacement, '更正后的事实')
       need(replacement !== before, '更正内容与原事实相同；如需删除请用 retractFact')
       const reason = nonempty(input.reason, '更正依据')
+      guardIdentityFact(s, before, replacement)
       s.world.known_facts[index] = replacement
       return { world: s.world, timeline: s.timeline, correction: { op: 'correctFact', factIndex: index + 1, before, after: replacement, reason } }
     } else if (input.op === 'retractFact') {
@@ -641,6 +686,7 @@ export class Runtime {
       const before = s.world.known_facts[index]
       need(typeof input.expectedText === 'string' && input.expectedText === before, '事实已变化或编号过期；先用 trpg_state facts 刷新有效事实清单')
       const reason = nonempty(input.reason, '撤回依据')
+      guardIdentityFact(s, before, null)
       s.world.known_facts.splice(index, 1)
       return { world: s.world, timeline: s.timeline, correction: { op: 'retractFact', factIndex: index + 1, before, reason } }
     } else if (input.op === 'retractFacts') {
@@ -655,6 +701,7 @@ export class Runtime {
         indexes.add(factIndex)
         const before = s.world.known_facts[factIndex - 1]
         need(typeof item.expectedText === 'string' && item.expectedText === before, `第${factIndex}条事实已变化或编号过期；整批未修改，请先刷新有效事实清单`)
+        guardIdentityFact(s, before, null)
         return { factIndex, before, reason: nonempty(item.reason, '撤回依据') }
       })
       // 先完整校验整批，再倒序删除；任一条过期都会使事务整体失败。

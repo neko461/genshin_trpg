@@ -4,6 +4,7 @@ import { DOT, INDEPENDENT_SOLO, ATTACK_PATTERNS, SOLO_BOSS_HP } from './rules.js
 import { applyDelta } from './character.js'
 import { actorOf, activeScene, integer, nonempty, requireValue as need, checkActor, living, heal, refreshAll } from './campaign.js'
 import { battleCharacters } from './participation.js'
+import { d6 } from './rng.js'
 
 const success = (r) => !['failure', 'critical_failure'].includes(r.tier)
 export function battleOf(s) { need(s.battle && !s.battle.over, '没有正在进行的战斗'); return s.battle }
@@ -15,21 +16,65 @@ export function requireTurn(s, id) {
   const t = currentTurn(s)
   need(t?.side === 'party' && t.id === id, `当前行动者是 ${t?.id ?? '未知'}，不是 ${id}`)
   const actor = actorOf(s, id)
+  need(!s.battle.deferredJoins?.includes(id), '新入场角色从下一轮开始行动')
   need(battleCharacters(s).some(a => a.id === id), '行动者不在本场战斗')
+  need(!actor.inSideLane, '行动者正在副线，不能在主战场行动')
   need(actor.state.hp > 0 && !actor.state.status.includes('重伤'), '该角色无法行动')
   return actor
 }
-function finish(s, outcome) {
+function mergeLane(s, lane) {
+  for (const id of lane.party) {
+    if (s.characters[id]) s.characters[id].inSideLane = false
+    const member = s.battle.party.find(p => p.id === id)
+    if (member) member.inSideLane = false
+  }
+  for (const enemy of s.battle.enemies) if (lane.enemies.includes(enemy.id)) enemy.inSideLane = false
+}
+export function finish(s, outcome) {
+  const participants = battleCharacters(s)
   s.battle.over = true; s.battle.outcome = outcome
-  for (const a of battleCharacters(s)) {
+  for (const a of participants) {
     if (a.derived?.two === '沉沦之心') heal(a, 15)
     a.state.status = a.state.status.filter((x) => !['冻结', '结晶护盾'].includes(x))
     a.crystal = false; a.assist = false; a.pendingSupport = false
+    a.inSideLane = false
   }
+  for (const p of s.battle.party) {
+    p.inSideLane = false
+    if (s.characters[p.id]) s.characters[p.id].inSideLane = false
+  }
+  for (const e of s.battle.enemies) e.inSideLane = false
+  s.battle.lanes = []
+}
+export function joinBattle(s, actorId) {
+  const b = battleOf(s), actor = actorOf(s, actorId), scene = activeScene(s)
+  need(actor.state.hp > 0 && !actor.state.status.includes('重伤') && actor.power?.status !== 'pending', '该角色倒下、重伤或能力未审核，无法参战')
+  need(!b.party.some(p => p.id === actorId), '该角色已在战斗中')
+  need(actor.derived && Number.isFinite(actor.derived.initiative), '该角色缺少可用战斗数据')
+  scene.members ??= battleCharacters(s).map(a => a.id)
+  const initiative = actor.derived.initiative
+  const member = { id: actorId, name: actor.name, initiative, stance: '攻击' }
+  b.party.push(member)
+  // Keep the current turn and acted prefix stable; reinforcements act next round.
+  b.order.push({ side: 'party', id: actorId, initiative })
+  b.acted[actorId] = 1
+  b.deferredJoins ??= []; b.deferredJoins.push(actorId)
+  if (s.support?.id === actorId) s.support = null
+  if (!scene.members.includes(actorId)) scene.members.push(actorId)
+  actor.stance = '攻击'; actor.inSideLane = false; actor.guard = null; actor.assist = false; actor.pendingSupport = false
+  const note = `${actor.name}加入战斗，从下一轮开始行动；当前回合顺序与敌人血量保持不变。`
+  b.roundEvents.push({ action: 'join', actor: actorId })
+  skipInactive(s)
+  return { success: true, publicSummary: note, note, order: b.order, cursor: b.cursor }
 }
 function terminal(s) {
-  if (!s.battle.enemies.some((e) => e.hp > 0)) { finish(s, 'victory'); return true }
-  if (!Object.values(s.characters).some((a) => a.type === 'player' && a.state.hp > 0)) { finish(s, 'defeat'); return true }
+  const b = s.battle
+  if (!battleCharacters(s).some(a => a.type === 'player' && a.state.hp > 0)) { finish(s, 'defeat'); return true }
+  if (!b.enemies.some(e => e.hp > 0)) { finish(s, 'victory'); return true }
+  if (!b.enemies.some(e => e.hp > 0 && !e.inSideLane)) {
+    for (const lane of b.lanes ?? []) mergeLane(s, lane)
+    b.lanes = []
+  }
   return false
 }
 export function endAction(s, actorId, { extra = false } = {}) {
@@ -44,10 +89,37 @@ function skipInactive(s) {
   const b = s.battle
   while (!b.over && b.cursor < b.order.length) {
     const t = b.order[b.cursor]
+    const inSideLane = t.side === 'party' ? s.characters[t.id]?.inSideLane : b.enemies.find(e => e.id === t.id)?.inSideLane
+    if (inSideLane || (t.side === 'party' && b.deferredJoins?.includes(t.id))) { b.cursor++; continue }
     const alive = t.side === 'party' ? s.characters[t.id]?.state.hp > 0 && !s.characters[t.id].state.status.includes('重伤') : b.enemies.find((e) => e.id === t.id)?.hp > 0
     if (alive) return
     b.cursor++
   }
+}
+export function tacticalSplit(s, actorId, targetIds) {
+  const b = battleOf(s)
+  const actor = requireTurn(s, actorId)
+  need(actor.type === 'companion', '自动副线仅用于同行同伴；玩家角色保留主战场与玩家投骰')
+  need(actor.power?.status !== 'pending', '同伴能力尚未审核')
+  need(!(b.lanes ?? []).some(l => l.party.includes(actorId)), '该同伴已在副线')
+  need(Array.isArray(targetIds) && targetIds.length >= 1 && targetIds.length <= 2 && new Set(targetIds).size === targetIds.length, '须指定1–2名不同的存活主战场敌人')
+  const targets = targetIds.map(id => {
+    const enemy = b.enemies.find(e => e.id === id)
+    need(enemy && enemy.hp > 0 && !enemy.inSideLane, `敌人${id}不在主战场或已倒下`)
+    return enemy
+  })
+  for (const enemy of targets) enemy.inSideLane = true
+  actor.inSideLane = true
+  b.party.find(p => p.id === actorId).inSideLane = true
+  actor.guard = null; actor.assist = false; actor.pendingSupport = false
+  const lane = { party: [actorId], enemies: [...targetIds], rounds: 0, maxRounds: 2 }
+  b.lanes ??= []; b.lanes.push(lane)
+  const note = `${actor.name}引开了${targetIds.length}名敌人，消耗本次行动。`
+  b.roundEvents.push({ actor: actorId, action: 'split', targets: [...targetIds] })
+  endAction(s, actorId)
+  const merged = !b.lanes.includes(lane)
+  return { success: true, note, publicSummary: note + (merged ? '主战场已无其他敌人，双方立即合流，敌人血量不变。' : ''), merged,
+    remainingEnemies: b.enemies.filter(e => e.hp > 0 && !e.inSideLane).map(e => e.id) }
 }
 export function openBattle(s, input) {
   const scene = activeScene(s)
@@ -81,12 +153,16 @@ export function openBattle(s, input) {
     e.effects = []; e.runtime = {}; e.reduction = e.mechanic === '护甲' ? 10 : 0
   }
   Object.assign(b, { id: `B${++s.battleSerial}`, rulesVersion: 2, cursor: 0, tick: 1, acted: {}, supportUsed: false, used: {}, roundEvents: [], history: [] })
-  for (const a of living(s)) { a.stance = '攻击'; a.moved = false; a.guard = null; a.pendingSupport = false }
+  for (const a of living(s)) { a.stance = '攻击'; a.moved = false; a.guard = null; a.pendingSupport = false; a.inSideLane = false }
   scene.hadBattle = true
   s.world.safe = false
   s.battle = b
+  const partyElements = [...new Set(living(s).map(a => a.element).filter(Boolean))]
+  const review = b.enemies.filter(e => e.mechanic === '护甲' && !partyElements.some(el => el !== e.element))
+  if (review.length) b.warnings = [{ kind: 'mechanism_solution_required', enemies: review.map(e => e.id), partyElements,
+    text: '请核对护甲/特殊机制的可用解。护甲模板已有interact拆解；元素属性不等于元素盾。若额外设定元素盾、飞行或无敌，必须提供实际可用的角色能力、环境交互或撤离路径，并用工具落实效果，不能凭叙事制造绝对免疫。' }]
   skipInactive(s)
-  return { battle: b }
+  return { battle: b, ...(b.warnings ? { warnings: b.warnings } : {}) }
 }
 export function playerAction(s, input, rng) {
   for (const forbidden of ['tier', 'targetHp', 'weaponDamage', 'weaponQuality', 'base', 'bonus', 'round', 'damageScale']) need(input[forbidden] === undefined, `不接受调用方传入 ${forbidden}`)
@@ -97,6 +173,7 @@ export function playerAction(s, input, rng) {
   const allyOf = id => {
     const ally = actorOf(s, id)
     need(battleCharacters(s).some(a => a.id === ally.id), '目标不在本场战斗')
+    need(!ally.inSideLane, '目标正在副线，不能跨线协助、治疗或保护')
     return ally
   }
   const action = input.action ?? 'attack'
@@ -119,7 +196,7 @@ export function playerAction(s, input, rng) {
       need(input.difficulty === undefined || ['困难', '极难'].includes(input.difficulty), '多目标攻击至少为困难；不再因目标数量重复扣处境')
       attackTargets = input.targets
     }
-    need(attackTargets.every(id => b.enemies.some(e => e.id === id && e.hp > 0)), '须选择存活敌人 id')
+    need(attackTargets.every(id => b.enemies.some(e => e.id === id && e.hp > 0 && !e.inSideLane)), '须选择存活的主战场敌人 id')
   } else need(pattern === 'single' && input.targets === undefined && input.scopeReason === undefined, '该动作不支持多目标攻击参数')
   actor.moved = input.move === true
   actor.stance = '攻击'
@@ -174,6 +251,7 @@ export function playerAction(s, input, rng) {
   } else {
     const target = b.enemies.find((e) => e.id === (attackTargets?.[0] ?? input.target))
     need(target && target.hp > 0, '须选择存活敌人 id')
+    need(!target.inSideLane, '敌人正在副线，不能跨线攻击或交互')
     const rollInput = { ...input, difficulty: input.difficulty ?? patternRule.minimumDifficulty ?? '普通' }
     if (actor.assist) { actor.pendingSupport = true; actor.assist = false }
     const roll = checkActor(actor, rollInput, rng.d6)
@@ -236,7 +314,7 @@ export function playerAction(s, input, rng) {
           if (out.reaction === '绽放') target.runtime.core = true
           if (out.reaction === '扩散') {
             if (pattern === 'single') {
-              for (const e of b.enemies) if (e.id !== target.id && e.hp > 0) e.attached_element = attached
+              for (const e of b.enemies) if (e.id !== target.id && e.hp > 0 && !e.inSideLane) e.attached_element = attached
             } else out.notes.push('范围扩散已逐目标结算：不串连覆盖其他目标附着，也不扩大已声明目标列表')
           }
           if (out.dot) target.effects = [{ type: out.reaction, turns: actor.derived.three === '翠绿之影' ? 3 : 2, damage: out.dot.damagePerRound }]
@@ -257,6 +335,7 @@ export function playerAction(s, input, rng) {
 export function enemyAction(s, rng) {
   const turn = currentTurn(s); need(turn?.side === 'enemy', '当前不是敌人行动')
   const b = s.battle, e = b.enemies.find((enemy) => enemy.id === turn.id)
+  need(e && !e.inSideLane, '该敌人正在副线，不能在主战场行动')
   const events = []
   const attacks = e.aoeEligible ? ['aoe', 'single'] : ['single']
   for (const kind of attacks) {
@@ -266,14 +345,14 @@ export function enemyAction(s, rng) {
     if (e.runtime[cancel]) { e.runtime[cancel] = false; events.push({ kind, skipped: '机制已破解' }); continue }
     if (kind === 'aoe' && e.mechanic === '蓄力' && !e.runtime.charged) { e.runtime.charged = true; events.push({ kind, telegraph: '蓄力：下轮群攻，可打断或撤退' }); continue }
     if (kind === 'aoe' && e.mechanic === '蓄力') e.runtime.charged = false
-    const candidates = living(s)
+    const candidates = living(s).filter(a => !a.inSideLane)
     if (!candidates.length) break
     const draw = kind === 'single' ? rng.random() : null
     const selection = kind === 'single' ? { ...pickTarget(candidates.map((a) => ({ id: a.id, threat: a.derived.threat })), () => draw), random: draw } : null
     const targets = selection ? [actorOf(s, selection.target.id)] : candidates
     for (const original of targets) {
       let target = original
-      const guard = living(s).find((a) => a.guard === original.id)
+      const guard = living(s).find((a) => !a.inSideLane && a.guard === original.id)
       if (guard) { target = guard; guard.guard = null }
       const roll = enemyAttackRoll(e, { stance: target.stance, gearTargetBonus: target.crystal ? 1 : 0 }, rng.d6)
       if (roll.hit) {
@@ -305,20 +384,58 @@ export function enemyAction(s, rng) {
   return { events, battleOver: b.over, outcome: b.outcome }
 }
 
-export function nextRound(s) {
+function resolveSideLanes(s, rng) {
+  const b = s.battle, events = []
+  for (let i = (b.lanes?.length ?? 0) - 1; i >= 0; i--) {
+    const lane = b.lanes[i]
+    const party = lane.party.map(id => actorOf(s, id)).filter(a => a.state.hp > 0 && !a.state.status.includes('重伤'))
+    const enemies = lane.enemies.map(id => b.enemies.find(e => e.id === id)).filter(e => e?.hp > 0)
+    const event = { laneParty: [...lane.party], laneEnemies: [...lane.enemies], partyDamage: [], enemyDamage: [], rounds: lane.rounds }
+    if (party.length && enemies.length) {
+      lane.rounds++
+      const dice = [rng?.d6?.() ?? d6(), rng?.d6?.() ?? d6()]
+      need(dice.every(n => Number.isInteger(n) && n >= 1 && n <= 6), '副线骰面须为1–6')
+      Object.assign(event, { dice, roll: dice[0] + dice[1], rounds: lane.rounds })
+      event.isSuccess = event.roll >= 8
+      if (event.isSuccess) for (const enemy of enemies) {
+        const before = enemy.hp
+        enemy.hp = Math.max(0, before - 15)
+        event.enemyDamage.push({ id: enemy.id, before, dmg: before - enemy.hp, hp: enemy.hp })
+      }
+      else for (const actor of party) {
+        const before = actor.state.hp
+        applyDelta(actor, { hp: -10 })
+        event.partyDamage.push({ id: actor.id, before, dmg: before - actor.state.hp, hp: actor.state.hp })
+      }
+    }
+    const defeated = lane.enemies.every(id => !b.enemies.find(e => e.id === id)?.hp)
+    const disabled = lane.party.every(id => s.characters[id].state.hp <= 0 || s.characters[id].state.status.includes('重伤'))
+    if (defeated || disabled || lane.rounds >= lane.maxRounds) {
+      mergeLane(s, lane); b.lanes.splice(i, 1)
+      event.merged = true
+      event.reason = defeated ? '副线敌人已倒下' : disabled ? '同伴失能' : '达到两轮上限'
+    }
+    events.push(event)
+  }
+  return events
+}
+export function nextRound(s, rng) {
   const b = battleOf(s)
   need(b.cursor >= b.order.length, '本轮还有未行动单位，不能跳过')
+  if (terminal(s)) return { over: true, outcome: b.outcome, laneEvents: [] }
   for (const e of b.enemies) for (const dot of e.effects) if (dot.turns > 0 && e.hp > 0) {
     e.hp = Math.max(0, e.hp - dot.damage); dot.turns--; b.roundEvents.push({ dot: dot.type, target: e.id, damage: dot.damage, hp: e.hp })
   }
-  b.history.push({ tick: b.tick, events: b.roundEvents }); b.roundEvents = []
-  if (terminal(s)) return { over: true, outcome: b.outcome }
+  const laneEvents = resolveSideLanes(s, rng)
+  b.history.push({ tick: b.tick, events: b.roundEvents, ...(laneEvents.length ? { lanes: laneEvents } : {}) }); b.roundEvents = []
+  if (terminal(s)) return { over: true, outcome: b.outcome, laneEvents }
   const result = advanceRound(b)
   if (result.over) finish(s, result.outcome)
   else {
-    b.tick++; b.cursor = 0; b.acted = {}
+    b.tick++; b.cursor = 0; b.acted = {}; b.deferredJoins = []
+    b.order.sort((a, z) => z.initiative - a.initiative || (a.side === z.side ? 0 : a.side === 'party' ? -1 : 1))
     for (const a of battleCharacters(s)) { a.stance = '攻击'; a.moved = false }
     skipInactive(s)
   }
-  return result
+  return { ...result, laneEvents }
 }

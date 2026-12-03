@@ -15,7 +15,8 @@ export function ensureParticipation(s) {
 
 export function presentCharacters(s) {
   const traveler = travelerStatus(s)
-  return Object.values(s.characters).filter(a => a.id !== 'traveler' || (traveler.met && traveler.joined && traveler.present))
+  return Object.values(s.characters).filter(a => (!a.battleGuest || (s.battle && !s.battle.over && s.battle.party.some(p => p.id === a.id)))
+    && (a.id !== 'traveler' || (traveler.met && traveler.joined && traveler.present)))
 }
 
 export function sceneCharacters(s) {

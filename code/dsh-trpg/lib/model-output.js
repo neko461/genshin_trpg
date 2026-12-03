@@ -2,16 +2,19 @@ const omit = (value, keys) => Object.fromEntries(Object.entries(value).filter(([
 
 export function battleView(battle) {
   if (!battle) return battle
-  return { ...omit(battle, ['history', 'roundEvents']), currentTurn: battle.over ? null : battle.order?.[battle.cursor] ?? null }
+  return { ...omit(battle, ['history', 'roundEvents']), currentTurn: battle.over ? null : battle.order?.[battle.cursor] ?? null,
+    ...(battle.lanes?.length ? { sideLanes: battle.lanes.map(l => ({ ...l,
+      enemies: l.enemies.map(id => battle.enemies.find(e => e.id === id)).filter(Boolean).map(e => ({ id: e.id, name: e.name, hp: e.hp, max_hp: e.max_hp })) })) } : {}) }
 }
 
 function currentState(state) {
   return {
     mode: state.mode, slot: state.slot, revision: state.revision, timeline: state.timeline,
     location: state.world.location, day: state.world.day, safe: state.world.safe, supplies: state.supplies,
+    travelerIdentity: state.world.travelerIdentity ?? null,
     characters: Object.fromEntries(Object.entries(state.characters).map(([id, actor]) => [id, {
-      name: actor.name, type: actor.type, element: actor.element, state: actor.state,
-      stance: actor.stance, assist: actor.assist, pendingSupport: actor.pendingSupport,
+      name: actor.name, ...(actor.gender ? { gender: actor.gender } : {}), type: actor.type, element: actor.element, state: actor.state,
+      stance: actor.stance, assist: actor.assist, pendingSupport: actor.pendingSupport, ...(actor.inSideLane ? { inSideLane: true } : {}),
     }])),
     party: state.party, support: state.support,
     scene: state.scene ? { ...omit(state.scene, ['checks']), checkCount: state.scene.checks.length } : null,

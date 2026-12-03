@@ -53,6 +53,7 @@ export function useItem(s, input) {
   const battle = s.battle && !s.battle.over
   if (battle) requireTurn(s, actor.id)
   const target = actorOf(s, input.target ?? actor.id)
+  if (battle) need(!target.inSideLane, '目标正在副线，不能跨线使用物品')
   const participants = battle ? battleCharacters(s) : sceneCharacters(s)
   need(participants.some(a => a.id === actor.id) && participants.some(a => a.id === target.id), '物品使用者和目标须在当前场景或战斗')
   const item = s.inventory[input.item]

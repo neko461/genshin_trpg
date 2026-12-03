@@ -263,10 +263,11 @@ window.__ModuleLoader__.load({
       const combat = (settled ? block.call?.name : block.name)?.startsWith('trpg_combat') || Boolean(value?.damage || value?.battleOver !== undefined)
       return { settled, input: args.input ?? {}, value, combat, check: valid ? check : null, error: block.isError ? text.slice(0, 300) || '检定未执行' : null }
     }
+    const animatedResults = new Set()
     function DiceRow({ block, combat = false }) {
       const model = parse(block)
       model.combat ||= combat
-      const seenRunning = React.useRef(!model.settled)
+      const lastAnimated = React.useRef(null)
       const timer = React.useRef(null)
       const [rolling, setRolling] = React.useState(false)
       const animate = () => {
@@ -276,9 +277,18 @@ window.__ModuleLoader__.load({
         timer.current = setTimeout(() => setRolling(false), 1000)
       }
       React.useEffect(() => {
-        if (!model.settled) seenRunning.current = true
-        else if (seenRunning.current && model.check) { seenRunning.current = false; animate() }
-      }, [model.settled, model.check?.total, model.check?.dice.join(',')])
+        if (!model.settled || !model.check || model.error) return
+        const callId = block.callId ?? block.call?.callId
+        const resultId = `${model.value?.eventId ?? model.value?.revision ?? ''}:${model.check.dice.join(',')}:${model.check.total}`
+        const identity = callId ? `${callId}:${resultId}` : resultId
+        if (lastAnimated.current === identity || (callId && animatedResults.has(identity))) return
+        lastAnimated.current = identity
+        if (callId) {
+          animatedResults.add(identity)
+          if (animatedResults.size > 512) animatedResults.delete(animatedResults.values().next().value)
+        }
+        animate()
+      }, [model.settled, block.callId, model.value?.revision, model.check?.total, model.check?.dice.join(',')])
       React.useEffect(() => () => clearTimeout(timer.current), [])
       const c = model.check, b = c?.breakdown
       const status = model.error ? '未执行' : model.value?.cancelled ? '已取消' : !model.settled ? (model.input.waitForPlayer ? '等待你提交' : '检定中') : c ? '已记录' : '未结算'
@@ -303,6 +313,12 @@ window.__ModuleLoader__.load({
         ? h(DiceRow, { block, combat: true })
         : h('details', null, h('summary', null, '战斗记录'), h('pre', { style: { whiteSpace: 'pre-wrap', maxHeight: 260, overflow: 'auto' } }, model.error ?? JSON.stringify(model.value ?? model.input, null, 2)))
     }
+    function SceneRow({ block }) {
+      const model = parse(block)
+      return model.check || model.input.op === 'check'
+        ? h(DiceRow, { block })
+        : h('details', null, h('summary', null, '场景记录'), h('pre', null, model.error ?? JSON.stringify(model.value ?? model.input, null, 2)))
+    }
     return {
       inject: ['slots', 'sessions', 'uiWorkspace'],
       apply(ctx) {
@@ -316,6 +332,7 @@ window.__ModuleLoader__.load({
           return () => style.remove()
         })
         ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({ name: 'tool.call.toolview', key: 'trpg_check' }, DiceRow))
+        ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({ name: 'tool.call.toolview', key: 'trpg_scene' }, SceneRow))
         ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({ name: 'tool.call.toolview', key: 'trpg_combat_attack' }, CombatRow))
         ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({ name: 'tool.call.toolview', key: 'trpg_combat' }, CombatRow))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({ name: 'conversation.session.header.utilities', id: 'trpg-map', order: 10 }, MapControl))

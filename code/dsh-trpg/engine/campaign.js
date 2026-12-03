@@ -30,7 +30,7 @@ export function newState(mode, slot, input) {
   return {
     version: PACKAGE_VERSION, rules_version: RULES_VERSION, schema_version: SAVE_SCHEMA_VERSION, mode, slot, title: nonempty(input.title ?? (stationIndex === 0 ? '蒙德的第一份委托' : `${station}的第一段旅程`), '战役名', 80), revision: 0,
     settings: { spoiler_max: '剧情', lethality: 'non_lethal' }, timeline: { index: stationIndex + 1, name: station },
-    world: { location, safe: true, day: 1, flags: {}, threads: [], known_facts: [], honors: [], anchors: [], statueDay: 0, startStationChosen: input.startStation !== undefined },
+    world: { location, safe: true, day: 1, flags: {}, threads: [], known_facts: [], honors: [], anchors: [], statueDay: 0, startStationChosen: input.startStation !== undefined, travelerIdentity: null, creationComplete: false },
     characters: {}, inventory: {}, supplies: 3, sources: [], scene: null, sceneSerial: 0, battle: null, battleSerial: 0,
     support: null, relations: {}, notes: stationIndex === 0 ? [] : [`玩家选择从${station}开场；更早站点未经历、未完成，不自动视为已解决。`], party: { traveler: { met: false, joined: false, present: false } },
   }
@@ -68,7 +68,7 @@ export function honorWarnings(s, station = s.timeline.name) {
   return [{ kind: 'chapter_honor_missing', station,
     text: `${station}结章尚未记录旅行者的公开称号/认可。按实际事迹安排授予或民间传播，用facts核对证据后awardHonor登记，并分别承认自机贡献。未解决的危机不能为了发称号而宣布完成；旧档不自动补发、不重演剧情。` }]
 }
-export function checkActor(actor, input, d6Source, help = 0) {
+export function checkActorModifiers(actor, input, help = 0) {
   requireValue(actor.power?.status !== 'pending', '特殊能力角色尚待设定审核与玩家确认；拒绝判定')
   requireValue(actor.state.hp > 0 && !actor.state.status.includes('重伤'), '倒下或重伤角色不能进行普通行动')
   const attr = input.attribute ?? '灵巧'
@@ -77,8 +77,12 @@ export function checkActor(actor, input, d6Source, help = 0) {
   requireValue(Object.hasOwn(DIFFICULTY, difficulty), '未知难度')
   const circumstance = integer(input.circumstance ?? 0, -1, 1, '处境修正')
   const support = actor.pendingSupport ? 1 : circumstance
+  return { attribute: actor.attributes[attr], tag: input.tag ? tagModifier(actor, input.tag) : 0, gear: 0, circumstance: support + integer(help, 0, 2, '协助'), difficulty: DIFFICULTY[difficulty] }
+}
+export function checkActor(actor, input, d6Source, help = 0) {
+  const result = check(checkActorModifiers(actor, input, help), d6Source)
   actor.pendingSupport = false
-  return check({ attribute: actor.attributes[attr], tag: input.tag ? tagModifier(actor, input.tag) : 0, gear: 0, circumstance: support + integer(help, 0, 2, '协助'), difficulty: DIFFICULTY[difficulty] }, d6Source)
+  return result
 }
 export function publicState(s) {
   saveCompatibility(s)

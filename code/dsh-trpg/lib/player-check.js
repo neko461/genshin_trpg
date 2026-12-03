@@ -3,6 +3,16 @@ import { Journal, safeId } from '../engine/journal.js'
 import { playerAction } from '../engine/battle.js'
 
 const pending = new Set()
+const ROLL_CHOICE = '听从命运的骰子'
+const CANCEL_CHOICE = '再做准备'
+let autoSequence = 0
+
+export function normalizeRequestId(value, tool = 'trpg_check') {
+  try { return safeId(value, '玩家检定请求编号') } catch {}
+  const prefix = (typeof value === 'string' ? value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) : '') || tool
+  return `auto_${prefix}_${Date.now().toString(36)}_${(++autoSequence).toString(36)}`.slice(0, 48)
+}
+
 export function parsePlayerDice(text) {
   if (typeof text !== 'string') throw new Error('请提交两个骰面，例如 4,3，不能只填合计')
   const match = /^\s*([1-6])\s*[,，、+\s]\s*([1-6])\s*$/.exec(text)
@@ -11,7 +21,7 @@ export function parsePlayerDice(text) {
 }
 
 export async function playerCheck(runtime, args, exec, askPlayer, options, tool = 'trpg_check') {
-  args = { ...args, input: normalizeToolInput(args.input) }
+  args = { ...args, requestId: normalizeRequestId(args.requestId, tool), input: normalizeToolInput(args.input) }
   if (!askPlayer) throw new Error('当前宿主没有玩家回答入口；本次未掷骰或执行检定')
   safeId(args.requestId, '玩家检定请求编号')
   const { waitForPlayer, ...input } = args.input
@@ -43,21 +53,25 @@ export async function playerCheck(runtime, args, exec, askPlayer, options, tool 
       `难度：${input.difficulty ?? (previewResult.hits ? '困难' : '普通')} ${signed(b.difficulty)}；协助/处境 ${signed(b.circumstance)}；有效总修正 ${signed(Math.min(5, b.sum))}`,
       ...(previewResult.hits ? [`多目标覆盖依据：${input.scopeReason}。共用一次2d6，每个目标分别按自身附着和减伤结算，减伤前总伤害×${previewResult.damageScale}，仅消耗一次行动及一次技能费用。`] : []),
       input.risk ? `可预见风险：${input.risk}` : '风险按GM刚才的公开说明；不在提交后临时追加条件。',
+      ...(!combat && input.consequences?.length ? [`声明的叙事后果：${input.consequences.join('；')}。资源变化仍须由对应工具实际结算。`] : []),
+      ...(!combat && previewResult.clock && previewResult.clock.current !== (state.scene.clock?.current ?? 0)
+        ? [`危机钟「${previewResult.clock.name}」：本次提交后从${state.scene.clock?.current ?? 0}推进至${previewResult.clock.current}/${previewResult.clock.max}；取消不推进。`] : []),
       ...(input.retreatCost ? [`仅代价成功时额外支付：${input.retreatCost.reason}${input.retreatCost.quantity ? `（${input.retreatCost.quantity}份）` : ''}。完整成功不支付此项；撤退本身的任务取舍另算。`] : []),
       ...(combat ? ['提交后按真实战斗规则结算命中、伤害、资源与回合；取消不消耗行动。'] : []),
-      '选择“掷骰”由引擎生成两个d6；也可在自定义回答中提交实体骰的两个骰面，例如 4,3。',
+      `选择“${ROLL_CHOICE}”由引擎生成两个d6；也可在自定义回答中提交实体骰的两个骰面，例如 4,3。`,
     ].join('\n\n')
     const response = await askPlayer({
       questions: [{ id: args.requestId, header: '玩家检定', question: details, options: [
-        { label: '掷骰', description: '确认当前条件并掷出两个六面骰。' },
-        { label: '暂不检定', description: '保留当前场景，回到对话调整行动。' },
+        { label: ROLL_CHOICE, description: '双手握紧，向未知的结果发起挑战。' },
+        { label: CANCEL_CHOICE, description: '暂时退却，寻找其他破局的方法。' },
       ] }],
       ...(exec?.agent ? { agent: exec.agent } : {}), signal: exec?.signal,
     })
     if (exec?.signal?.aborted) throw new Error('检定已取消，未提交结果')
     const answer = response.answers?.find(a => a.id === args.requestId)
     const custom = answer?.custom?.trim()
-    if (!custom && !answer?.selected?.includes('掷骰')) return { cancelled: true, note: '玩家未掷骰，未消耗检定次数、战斗行动或资源。' }
+    const rollSelected = answer?.selected?.some(label => label === ROLL_CHOICE || label === '掷骰')
+    if (!custom && !rollSelected) return { cancelled: true, note: '玩家未掷骰，未消耗检定次数、战斗行动或资源。' }
     const faces = custom ? parsePlayerDice(custom) : null
     const dice = faces ? [...faces] : null
     const resolved = new Runtime({ ...options, root: runtime.root, ...(dice ? { d6Source: () => dice.shift() } : {}) })

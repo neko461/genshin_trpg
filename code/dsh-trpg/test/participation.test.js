@@ -63,12 +63,12 @@ test('剧情需要时可直接登记临时队员，提前离队或关场时清�
   assert.equal(current().guest, null)
 })
 
-test('临时队员不变成战斗位，也不绕过信任支援条件', t => {
+test('临时队员不自动变成战斗位，可按现场依据提供支援', t => {
   const f = fixture(t)
   f.open()
   const entry = { op: 'guestJoin', npc: 'mengde-003', name: '凯亚', reason: '负有护送证人的任务' }
   f.call('trpg_party', entry)
-  assert.throws(() => f.call('trpg_party', { ...entry, op: 'support', actor: 'pc' }), /需要与该 NPC 达到信任/)
+  assert.equal(f.call('trpg_party', { ...entry, op: 'support', actor: 'pc' }).support.id, entry.npc)
   const battle = f.battle({ name: '测试冰系首领', template: 'boss-core', element: '冰' }).battle
   assert.deepEqual(battle.party.map(actor => actor.id), ['pc'])
   assert.equal(battle.enemies[0].hp, 65)

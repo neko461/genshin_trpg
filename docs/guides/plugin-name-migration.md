@@ -1,8 +1,10 @@
 # 插件与仓库改名记录
 
+**当前路径（2026-12-01）：** 父子工作区已合并，唯一入口为 `E:/genshen_TRPG`，插件位于 `E:/genshen_TRPG/code/dsh-trpg`，对外包名 `genshin_trpg`、版本以package.json为准。DSH web本地链接已通过官方CLI同步。以下2026-10-28记录为历史状态，原v0.01路径不再使用。
+
 2026-10-28最终名称统一为genshin_trpg。用户最初请求修正genshen拼写，后短暂考虑TRPG大写；最后已将GitHub仓库改为全小写，API核验实际名称为neko461/genshin_trpg。
 
-| 项目 | 当前名称 |
+| 项目 | 2026-10-28时的名称 |
 |---|---|
 | GitHub | https://github.com/neko461/genshin_trpg |
 | origin | git@github.com:neko461/genshin_trpg.git |

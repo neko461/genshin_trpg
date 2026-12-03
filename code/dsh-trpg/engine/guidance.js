@@ -2,8 +2,10 @@ import fs from 'node:fs'
 
 const gmURL = new URL('../prompt/gm-system.md', import.meta.url)
 const mainURL = new URL('../prompt/mainline-rules.md', import.meta.url)
-const coreURL = new URL('../prompt/gm-core.md', import.meta.url)
-const manifest = JSON.parse(fs.readFileSync(new URL('../data/guidance-manifest.json', import.meta.url), 'utf8'))
+// 每次读取 manifest：提示词热更新后无需重启插件即可反映章节映射变化。
+function loadManifest() {
+  return JSON.parse(fs.readFileSync(new URL('../data/guidance-manifest.json', import.meta.url), 'utf8'))
+}
 
 // These two partitions include every byte of the authoritative sources. IDs are
 // independent of line numbers; a new source heading must update this manifest.
@@ -11,7 +13,7 @@ export function guidanceSections(sources = {}) {
   const gm = sources.gm ?? fs.readFileSync(gmURL, 'utf8')
   const main = sources.mainline ?? fs.readFileSync(mainURL, 'utf8')
   const partition = (source, text, pattern) => {
-    const definitions = manifest.filter(section => section.source === source && !section.parent)
+    const definitions = loadManifest().filter(section => section.source === source && !section.parent)
     const starts = [...text.matchAll(pattern)].map(match => match.index)
     if (starts[0] !== 0) starts.unshift(0)
     if (starts.length !== definitions.length) throw new Error(`主持资料${source}章节结构变化，请更新固定ID映射`)
@@ -29,7 +31,7 @@ export function guidanceSections(sources = {}) {
 
 // Child IDs are views into a parent, not duplicate parts of the byte partition.
 export function guidanceSubsections(sections = guidanceSections()) {
-  return manifest.filter(section => section.parent).map(definition => {
+  return loadManifest().filter(section => section.parent).map(definition => {
     const parent = sections.find(section => section.id === definition.parent)
     if (!parent || parent.source !== definition.source) throw new Error(`主持资料子节父ID无效：${definition.id}`)
     return { id: definition.id, source: definition.source, parent: definition.parent,
@@ -71,14 +73,16 @@ export function readGuidance(input, { slot, station = '蒙德' } = {}) {
   const topic = input.topic
   let selected
   if (input.sectionId) {
+    const legacyGM = ['gm.writing-full', 'gm.geography', 'gm.difficulty', 'gm.companions'].includes(input.sectionId)
     const found = available.find(section => section.id === input.sectionId)
+      ?? (legacyGM ? { ...sections.find(s => s.id === 'gm.hosting'), id: input.sectionId } : null)
     if (!found) throw new Error('未知sectionId；请先guidance topic:catalog读取固定ID')
     if (found.id === 'mainline.legacy' && slot !== 'adventure_01') throw new Error('旧槽位特例仅适用于adventure_01')
     selected = [{ ...found, text: slot === 'adventure_01' ? found.text : excludeLegacy(found.text) }]
   } else if (topic === 'catalog') {
     return { audience: 'GM', topic, sections: available.map(({ id, text, parent }) => ({ id, ...(parent ? { parent } : {}), heading: text.match(/^#{1,3} (.+)/m)?.[1] ?? id })),
       topics: ['core', 'mainline', 'chapter', 'mondstadt', 'continuity', 'writing', 'writing-full', 'geography', 'difficulty', 'companions', 'creation', 'legacy', ...children.map(s => s.topic).filter(Boolean)] }
-  } else if (topic === 'core') selected = [{ id: 'core', text: fs.readFileSync(coreURL, 'utf8') }]
+  } else if (topic === 'core') selected = [{ id: 'core', text: fs.readFileSync(gmURL, 'utf8') }]
   else if (topic === 'mainline') selected = sections.filter(s => ['mainline.intro', 'mainline.causality', 'mainline.direction', 'mainline.play', 'mainline.growth'].includes(s.id))
   else if (topic === 'chapter') {
     const encounter = children.find(section => section.id === 'mainline.chapters.playable-encounter')
@@ -87,11 +91,21 @@ export function readGuidance(input, { slot, station = '蒙德' } = {}) {
   } else if (topic === 'mondstadt') selected = [{ id: 'chapter.mondstadt', text: subsection(sections, 'mainline.chapters', '蒙德关键进程与原创调查的边界') }]
   else if (topic === 'continuity') selected = sections.filter(s => s.id === 'mainline.continuity')
   else if (children.some(s => s.topic === topic && topic)) selected = children.filter(s => s.topic === topic)
-  else if (topic === 'writing') selected = [{ id: 'writing.check', text: subsection(sections, 'gm.hosting', '关键场景对话自检（后台执行）') }]
-  else if (['writing-full', 'geography', 'difficulty', 'companions'].includes(topic)) selected = sections.filter(s => s.id === `gm.${topic}`)
+  else if (topic === 'writing') {
+    const host = sections.find(s => s.id === 'gm.hosting')
+    selected = host.text.includes('### 关键场景对话自检（后台执行）')
+      ? [{ id: 'writing.check', text: subsection(sections, 'gm.hosting', '关键场景对话自检（后台执行）') }] : [host]
+  }
+  else if (['writing-full', 'geography', 'difficulty', 'companions'].includes(topic)) {
+    selected = sections.filter(s => s.id === `gm.${topic}`)
+    // The current compact system prompt replaces the former five GM documents.
+    // Old topic names remain valid, but must not return empty or stale text.
+    if (!selected.length) selected = sections.filter(s => s.id === 'gm.hosting')
+  }
   else if (topic === 'creation') {
     const text = sections.find(s => s.id === 'gm.hosting').text
-    selected = [{ id: 'creation', text: text.slice(text.indexOf('## 零基础引导'), text.indexOf('## 开局与每轮')) }]
+    const start = text.indexOf('## 零基础引导'), end = text.indexOf('## 开局与每轮')
+    selected = [{ id: 'creation', text: start >= 0 && end > start ? text.slice(start, end) : text }]
   } else if (topic === 'legacy' && slot === 'adventure_01') {
     selected = [{ id: 'legacy.adventure-01', text: sections.map(s => s.text).join('\n').split(/\r?\n\s*\r?\n/).filter(p => /adventure_01|米娜/.test(p)).join('\n\n') }]
   } else throw new Error('guidance topic无效或旧槽位特例不适用于本档；请查询catalog')
@@ -101,7 +115,7 @@ export function readGuidance(input, { slot, station = '蒙德' } = {}) {
 export function stagedOpening(station, slot) {
   const chapter = readGuidance({ topic: 'chapter' }, { station, slot })
   return {
-    gmInstructions: fs.readFileSync(coreURL, 'utf8'),
+    gmInstructions: fs.readFileSync(gmURL, 'utf8'),
     gmMainline: chapter.sections.flatMap(section => section.paragraphs).join('\n\n'),
     guidancePlan: {
       profile: 'staged-v1', chapter: station,

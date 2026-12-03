@@ -51,7 +51,7 @@ test('插件实际注册宿主usage事件，并仅跟踪调用过跑团工具的
     fs.rmSync(root, { recursive: true, force: true })
   })
   const registered = [], listeners = {}
-  apply({ tools: { register(tool) { registered.push(tool) } }, on(event, listener) { listeners[event] = listener } })
+  apply({ effect() {}, tools: { register(tool) { registered.push(tool) } }, on(event, listener) { listeners[event] = listener } })
   assert.equal(typeof listeners['agent/assistant-stream'], 'function')
   const agent = { id: 'only-this-game' }
   registered.find(tool => tool.name === 'trpg_rules').execute({ mode: 'solo', slot: 'case', input: { scope: 'checks' } }, { agent })

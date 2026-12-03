@@ -23,7 +23,7 @@ test('地脉及世界树基础资料分别按事实与地区解锁，不从原�
 test('连续性指引包含地脉读取与后期状态边界，来源更正同步到主线正本和人物资料', () => {
   const continuity = JSON.stringify(readGuidance({ topic: 'continuity' }))
   assert.match(continuity, /地脉记录与世界树的阶段边界/)
-  assert.match(continuity, /不能一概标为同人/)
+  assert.match(continuity, /不一概标为同人/)
   assert.match(continuity, /不创造未知记录/)
   const source = fs.readFileSync(new URL('../../../docs/rules/mainline-rules.md', import.meta.url), 'utf8')
   assert.equal(source, fs.readFileSync(new URL('../prompt/mainline-rules.md', import.meta.url), 'utf8'))

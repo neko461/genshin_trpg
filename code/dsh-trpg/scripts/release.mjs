@@ -28,7 +28,7 @@ const tracked = git(['ls-tree', '-rz', '--name-only', 'HEAD', '--', ...selected]
 const allowed = name => /^code\/dsh-trpg\/(engine|lib|data|server|web|scripts|bin|prompt|test)\//.test(name)
   || /^code\/dsh-trpg\/(package.json|cordis.patch.yml|README.md|DESIGN.md)$/.test(name)
   || /^(center_setting|character_setting|world_setting|light_rule)\/.*\.(md|json)$/.test(name)
-  || /^docs\/.*\.(md|png|json)$/.test(name)
+  || /^docs\/.*\.(md|png|json|txt)$/.test(name)
   || /^(README.md|launch-first-test.cmd|launch-trpg.cmd)$/.test(name)
 fs.mkdirSync(project, { recursive: true })
 for (const name of tracked.filter(allowed)) {

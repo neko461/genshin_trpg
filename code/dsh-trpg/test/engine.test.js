@@ -378,25 +378,27 @@ test('剧情轮次：combinePartyAttribute 取最高或最低', () => {
   assert.equal(combinePartyAttribute(party, '体魄', true).value, -1)
 })
 
-test('剧情轮次：一次检定代表全队，且超过 3 次检定被拒', () => {
+test('剧情轮次：一次检定代表全队，超过 3 次仅软提示且不自动推进危机', () => {
   const scene = openScene({ goal: '撬开往生堂地下仪式间的石门' })
   const rng = () => createSequenceRng([4, 4])()
   const r1 = sceneCheck(scene, { attribute: '灵巧', attributeMod: 1, helpers: 2, d6Source: rng })
-  assert.equal(r1.helpBonus, 2)
+  assert.equal(r1.check.helpBonus, 2)
   sceneCheck(scene, { attribute: '灵巧', attributeMod: 1, d6Source: rng })
   sceneCheck(scene, { attribute: '灵巧', attributeMod: 1, d6Source: rng })
-  assert.throws(
-    () => sceneCheck(scene, { attribute: '灵巧', attributeMod: 1, d6Source: rng }),
-    /一次检定建议|已达上限/,
-  )
+  const fourth = sceneCheck(scene, { attribute: '灵巧', attributeMod: 1, d6Source: rng })
+  assert.match(fourth.warning, /可以继续/)
+  assert.equal(scene.checks.length, 4)
+  assert.equal(scene.clock.current, 0)
 })
 
-test('剧情轮次：closeScene 恢复元素能量并给出档位汇总', () => {
+test('剧情轮次：动作成功不代替场景目标达成，关场独立结算目标与后果', () => {
   const scene = openScene({ goal: '向凝光说明来意' })
   sceneCheck(scene, { attribute: '交涉', attributeMod: 2, d6Source: createSequenceRng([5, 5]) })
-  const result = closeScene(scene, { summary: '凝光应允了会面' })
+  assert.equal(scene.goalAchieved, false)
+  const result = closeScene(scene, { summary: '凝光应允了会面', goalAchieved: true, consequences: ['需遵守会面时间'] })
   assert.equal(result.energyRestored, true)
-  assert.equal(result.outcome, 'success')
+  assert.equal(result.goalAchieved, true)
+  assert.deepEqual(scene.consequences, ['需遵守会面时间'])
   assert.equal(result.checkCount, 1)
 })
 

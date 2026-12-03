@@ -1,5 +1,6 @@
 import { resolveArtifactSet, weaponStats } from './gear.js'
 import { maxHpFor, ARTIFACT_HP_BONUS } from './rules.js'
+import { travelerIdentity } from './traveler-identity.js'
 
 export function deriveStats(actor) {
   const gear = actor.gear ?? { artifacts: {} }
@@ -42,7 +43,8 @@ export function syncTraveler(state) {
   const stats = deriveStats(pc)
   const hp = Math.max(5, Math.floor(stats.hp * 0.8 / 5) * 5)
   const traveler = old ?? structuredClone(pc)
-  Object.assign(traveler, { id: 'traveler', type: 'companion', name: '旅行者', attributes: { ...pc.attributes }, tags: [], relations: old?.relations ?? {}, unlockedElements: old?.unlockedElements ?? ['风'] })
+  const identity = travelerIdentity(state)
+  Object.assign(traveler, { id: 'traveler', type: 'companion', name: identity?.name ?? old?.name ?? '旅行者', ...(identity ? { gender: identity.gender } : {}), attributes: { ...pc.attributes }, tags: [], relations: old?.relations ?? {}, unlockedElements: old?.unlockedElements ?? ['风'] })
   traveler.element = old?.element ?? '风'
   traveler.vision = false
   traveler.power = { type: 'traveler', status: 'approved', source: '旅行者既有共鸣规则' }
