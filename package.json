@@ -1,0 +1,56 @@
+{
+  "name": "genshin_trpg",
+  "version": "0.2.1",
+  "description": "原神同人自由对话跑团：DSH GM 插件与持久化规则引擎",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "trpg", "dice", "genshin"],
+  "type": "module",
+  "main": "./code/dsh-trpg/lib/index.js",
+  "exports": {
+    ".": "./code/dsh-trpg/lib/index.js",
+    "./client": "./code/dsh-trpg/lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "code/dsh-trpg/package.json",
+    "code/dsh-trpg/cordis.patch.yml",
+    "code/dsh-trpg/RELEASE.json",
+    "code/dsh-trpg/data",
+    "code/dsh-trpg/engine",
+    "code/dsh-trpg/lib",
+    "code/dsh-trpg/prompt",
+    "code/dsh-trpg/server",
+    "code/dsh-trpg/web"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./code/dsh-trpg/cordis.patch.yml" },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-tool",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 <0.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": { "optional": true }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0-rc.2 <0.3.0"
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"throw new Error('Publish the verified release tarball built from code/dsh-trpg')\""
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neko461/genshin_trpg.git"
+  },
+  "homepage": "https://github.com/neko461/genshin_trpg",
+  "bugs": { "url": "https://github.com/neko461/genshin_trpg/issues" }
+}

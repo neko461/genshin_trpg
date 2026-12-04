@@ -2,7 +2,7 @@
 
 在 DeepSeek Harness（DSH）中进行原神同人跑团：玩家用自然语言描述行动，AI 扮演 GM，规则引擎负责检定、战斗、物品和存档。默认采用“原作主线进程＋章节内部沙盒”，支持单人及本地多人角色结算。
 
-**发布版本：`genshin_trpg@0.2.1`（2026-12-03）。** GitHub ZIP 与待发布 npm 安装包由同一提交构建并核对内容指纹。源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。对外版本以 `package.json.version` 为准，运行时标识为 `genshin_trpg@0.2.1`。
+**发布版本：`genshin_trpg@0.2.1`（2026-12-03）。** GitHub ZIP 与 npm 格式的 TGZ 由同一提交构建并核对内容指纹。源码和完整 ZIP 包含自定义元素战斗、地区可玩角色相遇与临时同行、回溯会话绑定和 Desktop 存档路由修复。对外版本以 `package.json.version` 为准，运行时标识为 `genshin_trpg@0.2.1`。
 
 - [下载 0.2.1 完整发布包](https://github.com/neko461/genshin_trpg/releases/download/v0.2.1/genshin_trpg-0.2.1.zip)
 - [当前版本与验收](#核对版本与升级) · [改动记录](docs/changelog/change-log-v0.02.md) · [文档总索引](docs/README.md)
@@ -62,17 +62,29 @@
 
 ## 安装与开始
 
-需要 Node.js 22+。声明的宿主范围为 DSH `>=0.2.0-rc.2 <0.3.0`；本轮真实宿主验收为 `0.2.0-rc.2`，其他 0.2 预览版仍需各自验证。本次 GitHub 版本为 **0.2.1**，提供源码、ZIP 与 TGZ；npm 注册表当前仍为 **0.2.0**，本次未执行 npm 发布。
+需要 Node.js 22+。声明的宿主范围为 DSH `>=0.2.0-rc.2 <0.3.0`。本轮真实宿主验收为 `0.2.0-rc.2`，其他 0.2 预览版仍需各自验证。
 
-### 安装 0.2.1 与 npm 发布状态
+### 从 npm 或 GitHub Release 安装
 
-当前先下载本次 GitHub Release 的 TGZ，在插件管理器选择本地安装。以下 npm 命令仅在 0.2.1 发布到注册表后使用：
+从 [npm 注册表](https://www.npmjs.com/package/genshin_trpg)安装当前公开版本：
+
+```text
+dsh plugin --profile web add genshin_trpg
+```
+
+要安装确切的 `0.2.1`，可下载本页 GitHub Release 的 TGZ，在插件管理器选择本地安装。若 npm 已列出这个版本，也可通过 CLI 指定版本：
 
 ```text
 dsh plugin --profile web add genshin_trpg@0.2.1
 ```
 
-管理器与 CLI 均可安装，CLI 不是唯一入口。插件清单位于仓库的 `code/dsh-trpg/package.json`，资料仓库根目录本身不是 npm 包；从管理器安装请使用上面的 npm 精确版本。本次 TGZ 与上方 ZIP 内的包版本均为 `0.2.1`；注册表尚未更新。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
+仓库根目录的 `package.json` 供 DSH 市场扫描和 GitHub 源码安装，入口直接转到 `code/dsh-trpg`。正式 npm 发布仍使用该子目录生成并校验的 TGZ。安装后完整重载插件，避免旧宿主进程继续使用已缓存的实现。
+
+### 插件市场收录
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+分类为娱乐与角色扮演。插件代码采用 MIT 许可，支持 DSH Web，Desktop 安装入口见下方说明。插件读写本机跑团存档，通过所选 DSH 模型主持。跑团地图可选加载第三方地图页面。
 
 ### 从源码安装
 

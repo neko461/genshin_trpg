@@ -8,12 +8,18 @@ import { execFileSync } from 'node:child_process'
 // Both channels come from one committed snapshot. Never package saves or a dirty tree.
 const root = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)))
 const git = args => execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, ...args], { cwd: root, maxBuffer: 32 * 1024 * 1024 })
-const selected = ['code/dsh-trpg', 'center_setting', 'character_setting', 'world_setting', 'light_rule', 'docs', 'README.md', 'launch-first-test.cmd', 'launch-trpg.cmd']
+const selected = ['code/dsh-trpg', 'center_setting', 'character_setting', 'world_setting', 'light_rule', 'docs', 'README.md', 'package.json', 'launch-first-test.cmd', 'launch-trpg.cmd']
 git(['diff', '--exit-code', 'HEAD', '--', ...selected])
 const untracked = git(['ls-files', '--others', '--exclude-standard', '--', ...selected]).toString().trim()
 if (untracked) throw new Error(`发布资料尚未提交：\n${untracked}`)
 const commit = git(['rev-parse', 'HEAD']).toString().trim()
 const pkg = JSON.parse(git(['show', 'HEAD:code/dsh-trpg/package.json']))
+const repositoryPackage = JSON.parse(git(['show', 'HEAD:package.json']))
+if (repositoryPackage.name !== pkg.name || repositoryPackage.version !== pkg.version
+  || repositoryPackage.dsh?.bundle?.patch !== `./code/dsh-trpg/${pkg.dsh.bundle.patch.replace(/^\.\//, '')}`
+  || repositoryPackage.engines?.dsh !== pkg.peerDependencies['@deepseek-ai/dsh-tools']) {
+  throw new Error('仓库根目录的 DSH 市场清单与发布包不同步')
+}
 const label = `${pkg.name}-${pkg.version}`
 const readme = git(['show', 'HEAD:README.md']).toString()
 if (!readme.includes(`dsh plugin --profile web add ${pkg.name}@${pkg.version}`)
@@ -29,7 +35,7 @@ const allowed = name => /^code\/dsh-trpg\/(engine|lib|data|server|web|scripts|bi
   || /^code\/dsh-trpg\/(package.json|cordis.patch.yml|README.md|DESIGN.md)$/.test(name)
   || /^(center_setting|character_setting|world_setting|light_rule)\/.*\.(md|json)$/.test(name)
   || /^docs\/.*\.(md|png|json|txt)$/.test(name)
-  || /^(README.md|launch-first-test.cmd|launch-trpg.cmd)$/.test(name)
+  || /^(README.md|package.json|launch-first-test.cmd|launch-trpg.cmd)$/.test(name)
 fs.mkdirSync(project, { recursive: true })
 for (const name of tracked.filter(allowed)) {
   const bytes = git(['show', `HEAD:${name}`])
